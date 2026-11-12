@@ -295,7 +295,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
         self._disconnected: bool = True
         self._unsub_disconnect: CALLBACK_TYPE | None = None
         self.last_updates: list[TuyaBLEDataPoint] | None = None
-        device.register_connected_callback(self._async_handle_connect)
+        device.register_connected_callback(self._async_handle_device_connect)
         device.register_callback(self._async_handle_update)
         device.register_disconnected_callback(self._async_handle_disconnect)
 
@@ -336,6 +336,23 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
         if self._disconnected:
             self._disconnected = False
             self.async_update_listeners()
+
+    @callback
+    def _async_handle_device_connect(self) -> None:
+        """Refresh device status whenever a BLE connection becomes ready."""
+        self._async_handle_connect()
+        self.hass.async_create_task(self._async_refresh_after_connect())
+
+    async def _async_refresh_after_connect(self) -> None:
+        """Request datapoints after connect, including after an automatic reconnect."""
+        try:
+            await self._device.update()
+        except Exception:  # pylint: disable=broad-except
+            _LOGGER.debug(
+                "%s: Status request after connect failed",
+                self._device.address,
+                exc_info=True,
+            )
 
     @callback
     def _async_handle_update(self, updates: list[TuyaBLEDataPoint]) -> None:

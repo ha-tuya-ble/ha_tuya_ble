@@ -1,7 +1,7 @@
 """Test availability when a held BLE link disappears or reconnects."""
 
 from datetime import timedelta
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 from bleak.backends.device import BLEDevice
 from homeassistant.core import HomeAssistant
@@ -112,6 +112,22 @@ async def test_reconnect_cancels_timeout_and_next_disconnect_rearms_it(
     await _advance(hass, freezer, 300)
     assert not coordinator.connected  # The second timeout still fires.
     await coordinator.async_shutdown()
+
+
+async def test_device_connect_requests_status_after_reconnect(
+    hass: HomeAssistant,
+) -> None:
+    """A connection-ready callback requests fresh datapoints after reconnect."""
+    device = _make_device()
+    device.update = AsyncMock()
+    coordinator = TuyaBLECoordinator(hass, device)
+    try:
+        coordinator._async_handle_disconnect()
+        device._fire_connected_callbacks()
+        await hass.async_block_till_done()
+        device.update.assert_awaited_once_with()
+    finally:
+        await coordinator.async_shutdown()
 
 
 async def test_quiet_connected_device_does_not_expire(
