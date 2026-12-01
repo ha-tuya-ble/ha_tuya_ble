@@ -108,6 +108,9 @@ LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
     }
 )
 
+# Products whose DP 71 carries a secret (unlock check value): never log its value.
+SENSITIVE_DP71_PRODUCT_IDS = frozenset({"dappsdq4", "y2yaegze"})
+
 
 # @dataclass
 class TuyaBLEEntityDescription:
