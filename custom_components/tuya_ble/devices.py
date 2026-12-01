@@ -865,6 +865,12 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             ),
         },
     ),
+    "mt": TuyaBLECategoryInfo(
+        products={},
+        info=TuyaBLEProductInfo(
+            name="Smart Toilet",
+        ),
+    ),
 }
 
 

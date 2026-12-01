@@ -493,6 +493,13 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td><code>iv13iqhf</code></td>
       <td>Two probe temperatures and battery</td>
     </tr>
+    <tr>
+      <td><strong>Smart toilets</strong></td>
+      <td><code>mt</code></td>
+      <td>TopToilet Luxe Silver Connect V2 (any <code>mt</code> product uses the same mapping)</td>
+      <td><code>axcgw2ox</code></td>
+      <td>Power, night light, deodorization, economy mode, automatic lid; seat temperature level (off, low, medium, high), water temperature level (off, 33, 37, 40 °C) and current temperatures. Legacy key derivation. Experimental</td>
+    </tr>
   </tbody>
 </table>
 

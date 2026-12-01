@@ -385,6 +385,24 @@
                     "4": "4",
                     "5": "5"
                 }
+            },
+            "seat_temperature_level": {
+                "name": "Seat temperature",
+                "state": {
+                    "normal": "Off",
+                    "33": "Low",
+                    "37": "Medium",
+                    "40": "High"
+                }
+            },
+            "water_temperature_level": {
+                "name": "Water temperature",
+                "state": {
+                    "normal": "Off",
+                    "33": "33 °C",
+                    "37": "37 °C",
+                    "40": "40 °C"
+                }
             }
         },
         "sensor": {
@@ -667,6 +685,12 @@
                 "state": {
                     "heating": "Heating"
                 }
+            },
+            "seat_temperature": {
+                "name": "Seat temperature"
+            },
+            "water_temperature": {
+                "name": "Water temperature"
             }
         },
         "switch": {
@@ -756,6 +780,18 @@
             },
             "rain_delay": {
                 "name": "Rain delay"
+            },
+            "deodorization": {
+                "name": "Deodorization"
+            },
+            "night_light": {
+                "name": "Night light"
+            },
+            "economy_mode": {
+                "name": "Economy mode"
+            },
+            "auto_lid": {
+                "name": "Automatic lid"
             }
         },
         "text": {
