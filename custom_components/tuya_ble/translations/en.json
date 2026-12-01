@@ -390,9 +390,9 @@
                 "name": "Seat temperature",
                 "state": {
                     "normal": "Off",
-                    "33": "33 °C",
-                    "37": "37 °C",
-                    "40": "40 °C"
+                    "33": "Low",
+                    "37": "Medium",
+                    "40": "High"
                 }
             },
             "water_temperature_level": {

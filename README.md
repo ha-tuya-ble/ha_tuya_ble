@@ -498,7 +498,7 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td><code>mt</code></td>
       <td>TopToilet Luxe Silver Connect V2 (any <code>mt</code> product uses the same mapping)</td>
       <td><code>axcgw2ox</code></td>
-      <td>Power, night light, deodorization, economy mode, automatic lid; seat and water temperature levels (normal, 33, 37, 40 °C) and current temperatures. Legacy key derivation. Experimental</td>
+      <td>Power, night light, deodorization, economy mode, automatic lid; seat temperature level (off, low, medium, high), water temperature level (off, 33, 37, 40 °C) and current temperatures. Legacy key derivation. Experimental</td>
     </tr>
   </tbody>
 </table>
