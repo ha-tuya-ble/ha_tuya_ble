@@ -1061,6 +1061,47 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
             ],
         },
     ),
+    "mt": TuyaBLECategorySwitchMapping(
+        products={},
+        mapping=[  # Smart toilet / bidet seat (e.g. TopToilet Luxe Silver Connect V2)
+            TuyaBLESwitchMapping(
+                dp_id=1,
+                description=SwitchEntityDescription(
+                    key="switch",
+                    icon="mdi:power",
+                ),
+            ),
+            TuyaBLESwitchMapping(
+                dp_id=6,
+                description=SwitchEntityDescription(
+                    key="deodorization",
+                    icon="mdi:air-filter",
+                ),
+            ),
+            TuyaBLESwitchMapping(
+                dp_id=8,
+                description=SwitchEntityDescription(
+                    key="night_light",
+                    icon="mdi:lightbulb-night",
+                ),
+            ),
+            TuyaBLESwitchMapping(
+                dp_id=10,
+                description=SwitchEntityDescription(
+                    key="economy_mode",
+                    icon="mdi:leaf",
+                ),
+            ),
+            TuyaBLESwitchMapping(
+                dp_id=11,
+                description=SwitchEntityDescription(
+                    key="auto_lid",
+                    icon="mdi:toilet",
+                    entity_category=EntityCategory.CONFIG,
+                ),
+            ),
+        ],
+    ),
 }
 
 

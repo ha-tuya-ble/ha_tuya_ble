@@ -960,6 +960,27 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
             ],
         },
     ),
+    "mt": TuyaBLECategorySelectMapping(
+        products={},
+        mapping=[  # Smart toilet / bidet seat
+            TuyaBLESelectMapping(
+                dp_id=111,
+                description=SelectEntityDescription(
+                    key="seat_temperature_level",
+                    icon="mdi:thermometer",
+                    options=["normal", "33", "37", "40"],
+                ),
+            ),
+            TuyaBLESelectMapping(
+                dp_id=113,
+                description=SelectEntityDescription(
+                    key="water_temperature_level",
+                    icon="mdi:water-thermometer",
+                    options=["normal", "33", "37", "40"],
+                ),
+            ),
+        ],
+    ),
 }
 
 

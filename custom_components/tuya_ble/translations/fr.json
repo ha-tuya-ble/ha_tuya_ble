@@ -385,6 +385,24 @@
                     "4": "4",
                     "5": "5"
                 }
+            },
+            "seat_temperature_level": {
+                "name": "Température du siège",
+                "state": {
+                    "normal": "Arrêt",
+                    "33": "33 °C",
+                    "37": "37 °C",
+                    "40": "40 °C"
+                }
+            },
+            "water_temperature_level": {
+                "name": "Température de l’eau",
+                "state": {
+                    "normal": "Arrêt",
+                    "33": "33 °C",
+                    "37": "37 °C",
+                    "40": "40 °C"
+                }
             }
         },
         "sensor": {
@@ -667,6 +685,12 @@
                 "state": {
                     "heating": "Chauffe"
                 }
+            },
+            "seat_temperature": {
+                "name": "Température du siège"
+            },
+            "water_temperature": {
+                "name": "Température de l’eau"
             }
         },
         "switch": {
@@ -756,6 +780,18 @@
             },
             "rain_delay": {
                 "name": "Délai de pluie"
+            },
+            "deodorization": {
+                "name": "Désodorisation"
+            },
+            "night_light": {
+                "name": "Veilleuse"
+            },
+            "economy_mode": {
+                "name": "Mode économie"
+            },
+            "auto_lid": {
+                "name": "Abattant automatique"
             }
         },
         "text": {
