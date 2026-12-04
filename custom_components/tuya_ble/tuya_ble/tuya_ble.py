@@ -83,6 +83,8 @@ FD50_DEVICE_INFO_PRODUCT_IDS = frozenset(
 
 # TuyaOS FD50 lock with protocol-v4 framing that advertises its negotiated MTU.
 DEVICE_INFO_PAYLOAD_F4_PRODUCT_IDS = frozenset({"dappsdq4"})
+# Data points that must never be logged in clear text (lock unlock secrets).
+SENSITIVE_DP71_PRODUCT_IDS = frozenset({"dappsdq4", "y2yaegze"})
 
 
 # Devices that use legacy key derivation even when the cloud returns a sec_key.
@@ -297,6 +299,11 @@ class TuyaBLEDataPoints:
             self._updated_datapoints.append(dp_id)
         else:
             await self._owner._send_datapoints([dp_id])
+            # The device has accepted the write, so the new value is the current
+            # state of the datapoint: notify the listeners, exactly like the
+            # atomic write path does. Devices may report the value back over
+            # BLE, but some of them never do and the state would stay stale.
+            self._owner._fire_callbacks([self._datapoints[dp_id]])
 
 
 global_connect_lock = asyncio.Lock()
@@ -1688,7 +1695,9 @@ class TuyaBLEDevice:
             case TuyaBLECode.FUN_RECEIVE_SIGN_DP:
                 dp_seq_num = int.from_bytes(data[:2], "big")
                 flags = data[2]
-                self._parse_datapoints_v3(time.time(), flags, data, 2)
+                # The datapoints start after the sequence number and the flags
+                # byte; starting at the flags byte hides the real datapoints.
+                self._parse_datapoints_v3(time.time(), flags, data, 3)
                 data = pack(">HBB", dp_seq_num, flags, 0)
                 asyncio.create_task(self._send_response(code, data, seq_num))
 
