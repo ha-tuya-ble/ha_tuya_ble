@@ -91,7 +91,7 @@ async def _fill(
 async def test_credentials_are_found_one_octet_away_from_the_cloud_mac(
     hass: HomeAssistant,
 ) -> None:
-    """A device reached at cloud-MAC+1 still resolves to its cloud credentials."""
+    """A socket reached at cloud-MAC+1 still resolves to its credentials."""
     api = _FakeApi(
         factory_info={
             "success": True,
@@ -145,6 +145,7 @@ def test_a_malformed_mac_has_no_neighbours() -> None:
     """A MAC the cloud cannot be trusted to be well formed breaks nothing."""
     assert _neighbour_addresses("nonsense") == []
     assert _neighbour_addresses("E4:AE:E4:32:E0:GG") == []
+    assert _neighbour_addresses("E4:AE:E4:32:ZZ:E0") == []
 
 
 async def test_a_far_away_address_is_still_not_registered(
@@ -162,3 +163,42 @@ async def test_a_far_away_address_is_still_not_registered(
         patch.object(manager, "_fill_cache_item", new=AsyncMock()),
     ):
         assert await manager.get_device_credentials("DC:23:50:DE:BD:07") is None
+
+
+async def test_non_socket_categories_do_not_get_neighbour_aliases(
+    hass: HomeAssistant,
+) -> None:
+    """The neighbour alias is limited to the documented socket categories."""
+    device = {**DEVICE, "category": "jtmspro", "name": "Lock"}
+    api = _FakeApi(
+        devices={"success": True, "result": [device]},
+        factory_info={
+            "success": True,
+            "result": [{"id": "device-1", "mac": "DC:23:50:DE:BD:03"}],
+        },
+    )
+
+    _, item = await _fill(hass, api)
+
+    assert "DC:23:50:DE:BD:03" in item.credentials
+    assert "DC:23:50:DE:BD:04" not in item.credentials
+
+
+async def test_an_ambiguous_alias_is_not_indexed(
+    hass: HomeAssistant,
+) -> None:
+    """Two devices claiming the same neighbour must not shadow each other."""
+    second = {**DEVICE, "id": "device-2", "uuid": "uuid-2", "name": "Other socket"}
+    api = _FakeApi(
+        devices={"success": True, "result": [DEVICE, second]},
+        factory_infos={
+            "device-1": "DC:23:50:DE:BD:03",
+            "device-2": "DC:23:50:DE:BD:05",
+        },
+    )
+
+    _, item = await _fill(hass, api)
+
+    assert "DC:23:50:DE:BD:03" in item.credentials
+    assert "DC:23:50:DE:BD:05" in item.credentials
+    assert "DC:23:50:DE:BD:04" not in item.credentials
