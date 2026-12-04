@@ -117,6 +117,29 @@ CONF_TUYA_DEVICE_KEYS = [
 _cache: dict[str, TuyaCloudCacheItem] = {}
 
 
+def _neighbour_addresses(address: str) -> list[str]:
+    """Return the addresses that differ from ``address`` in its last octet.
+
+    Some devices answer on an address derived from the MAC the cloud reports
+    rather than on that MAC itself: a socket the cloud lists as
+    ``E4:AE:E4:32:E0:03`` is only reachable at ``E4:AE:E4:32:E0:04``, so its
+    credentials could never be matched to the scanned device.
+    """
+    octets = address.split(":")
+    if len(octets) != 6:
+        return []
+    try:
+        last = int(octets[-1], 16)
+    except ValueError:
+        # A MAC the cloud cannot be trusted to be well formed must never break
+        # the credential cache of the whole account.
+        return []
+    return [
+        ":".join([*octets[:-1], f"{candidate:02X}"])
+        for candidate in ((last + 1) % 0x100, (last - 1) % 0x100)
+    ]
+
+
 class TuyaMobileIdentityMismatch(TuyaMobileApiError):
     """Mobile credentials do not belong to the OpenAPI device."""
 
@@ -250,6 +273,21 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
                             item.credentials.setdefault(
                                 reversed_mac, item.credentials[mac]
                             )
+
+                            # Same idea for devices that answer one octet away
+                            # from the MAC the cloud reports (see
+                            # _neighbour_addresses). Indexing the neighbours as
+                            # well lets those devices be set up through the
+                            # normal cloud flow with their specification; an
+                            # address a device genuinely owns always wins
+                            # because that key is written directly, and the
+                            # worst case of a wrong guess is a pairing failure,
+                            # exactly what happened before the alias.
+                            for neighbour in _neighbour_addresses(mac):
+                                if neighbour != mac:
+                                    item.credentials.setdefault(
+                                        neighbour, item.credentials[mac]
+                                    )
 
                             spec_response = await self._hass.async_add_executor_job(
                                 item.api.get,
