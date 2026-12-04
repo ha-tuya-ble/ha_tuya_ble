@@ -49,6 +49,7 @@ from .const import (
 
 from ..const import (
     DPType,
+    SENSITIVE_DP71_PRODUCT_IDS,
 )
 
 from .exceptions import (
@@ -83,8 +84,6 @@ FD50_DEVICE_INFO_PRODUCT_IDS = frozenset(
 
 # TuyaOS FD50 lock with protocol-v4 framing that advertises its negotiated MTU.
 DEVICE_INFO_PAYLOAD_F4_PRODUCT_IDS = frozenset({"dappsdq4"})
-# Data points that must never be logged in clear text (lock unlock secrets).
-SENSITIVE_DP71_PRODUCT_IDS = frozenset({"dappsdq4", "y2yaegze"})
 
 
 # Devices that use legacy key derivation even when the cloud returns a sec_key.
@@ -203,7 +202,8 @@ class TuyaBLEDataPoint:
     def __str__(self):
         return f"{self}"
 
-    async def set_value(self, value: bytes | bool | int | str) -> None:
+    async def set_value(self, value: bytes | bool | int | str) -> bool:
+        previous_value = self._value
         match self._type:
             case TuyaBLEDataPointType.DT_RAW | TuyaBLEDataPointType.DT_BITMAP:
                 self._value = bytes(value)
@@ -222,7 +222,14 @@ class TuyaBLEDataPoint:
                 self._value = str(value)
 
         self._changed_by_device = False
-        await self._owner._update_from_user(self._id)
+        try:
+            accepted = await self._owner._update_from_user(self._id)
+        except Exception:
+            self._value = previous_value
+            raise
+        if not accepted:
+            self._value = previous_value
+        return accepted
 
 
 class TuyaBLEDataPoints:
@@ -295,18 +302,20 @@ class TuyaBLEDataPoints:
                 self, dp_id, timestamp, flags, type, value
             )
 
-    async def _update_from_user(self, dp_id: int) -> None:
+    async def _update_from_user(self, dp_id: int) -> bool:
         if self._update_started > 0:
             if dp_id in self._updated_datapoints:
                 self._updated_datapoints.remove(dp_id)
             self._updated_datapoints.append(dp_id)
-        else:
-            await self._owner._send_datapoints([dp_id])
+            return True
+        accepted = await self._owner._send_datapoints([dp_id])
+        if accepted:
             # The device has accepted the write, so the new value is the current
             # state of the datapoint: notify the listeners, exactly like the
             # atomic write path does. Devices may report the value back over
             # BLE, but some of them never do and the state would stay stale.
             self._owner._fire_callbacks([self._datapoints[dp_id]])
+        return accepted
 
 
 global_connect_lock = asyncio.Lock()
@@ -1320,15 +1329,18 @@ class TuyaBLEDevice:
         data: bytes,
         wait_for_response: bool = True,
         # retry: int | None = None,
-    ) -> None:
+    ) -> bool:
         """Send packet to device and optional read response."""
         if self._stopped:
-            return
+            return False
         await self._ensure_connected()
         if self._stopped:
-            return
-        await self._send_packet_while_connected(code, data, 0, wait_for_response)
+            return False
+        accepted = await self._send_packet_while_connected(
+            code, data, 0, wait_for_response
+        )
         self._touch()
+        return accepted
 
     async def _send_response(
         self,
@@ -1925,35 +1937,36 @@ class TuyaBLEDevice:
 
         return bytes(data)
 
-    async def _send_datapoints_v3(self, datapoint_ids: list[int]) -> None:
+    async def _send_datapoints_v3(self, datapoint_ids: list[int]) -> bool:
         """Send new values using the protocol-v3 DP command."""
         data = self._encode_datapoints(datapoint_ids, 1)
-        await self._send_packet(TuyaBLECode.FUN_SENDER_DPS, data)
+        return await self._send_packet(TuyaBLECode.FUN_SENDER_DPS, data)
 
-    async def _send_datapoints_v4(self, datapoint_ids: list[int]) -> None:
+    async def _send_datapoints_v4(self, datapoint_ids: list[int]) -> bool:
         """Send new values using the protocol-v4 DP command."""
         dp_seq_num = await self._get_seq_num()
         data = pack(">BI", 0, dp_seq_num)
         data += self._encode_datapoints(datapoint_ids, 2)
-        await self._send_packet(TuyaBLECode.FUN_SENDER_DPS_V4, data)
+        return await self._send_packet(TuyaBLECode.FUN_SENDER_DPS_V4, data)
 
-    async def _send_datapoints(self, datapoint_ids: list[int]) -> None:
+    async def _send_datapoints(self, datapoint_ids: list[int]) -> bool:
         """Send new values of datapoints to the device."""
         if self._protocol_version == 3:
-            await self._send_datapoints_v3(datapoint_ids)
-        elif self._protocol_version >= 4:
-            await self._send_datapoints_v4(datapoint_ids)
-        else:
-            raise TuyaBLEDeviceError(0)
+            return await self._send_datapoints_v3(datapoint_ids)
+        if self._protocol_version >= 4:
+            return await self._send_datapoints_v4(datapoint_ids)
+        raise TuyaBLEDeviceError(0)
 
-    async def set_multiple_values(self, dp_updates: dict[int, Any]) -> None:
+    async def set_multiple_values(self, dp_updates: dict[int, Any]) -> bool:
         """Set multiple datapoint values in a single atomic BLE payload."""
         updated_dps = []
+        previous_values: dict[int, Any] = {}
         for dp_id, value in dp_updates.items():
             dp = self._datapoints[dp_id]
             if not dp:
                 continue
 
+            previous_values[dp.id] = dp._value
             # Update the internal state safely
             if dp.type in [TuyaBLEDataPointType.DT_RAW, TuyaBLEDataPointType.DT_BITMAP]:
                 dp._value = bytes(value)
@@ -1969,6 +1982,16 @@ class TuyaBLEDevice:
             updated_dps.append(dp)
 
         if not updated_dps:
-            return
-        await self._send_datapoints([dp.id for dp in updated_dps])
-        self._fire_callbacks(updated_dps)
+            return True
+        try:
+            accepted = await self._send_datapoints([dp.id for dp in updated_dps])
+        except Exception:
+            for dp in updated_dps:
+                dp._value = previous_values[dp.id]
+            raise
+        if accepted:
+            self._fire_callbacks(updated_dps)
+        else:
+            for dp in updated_dps:
+                dp._value = previous_values[dp.id]
+        return accepted
