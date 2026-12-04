@@ -59,9 +59,10 @@ Classic devices that genuinely do not use `secKey` can leave it empty.
 
 If none of the above applies, the device is in the cloud but its Bluetooth
 address differs from the one the cloud reports. Enable debug logging for
-`custom_components.tuya_ble.cloud` and check the addresses the cache was built
-with. Note also that `factory-infos` is the endpoint requiring IoT Core, so a
-project can list devices correctly and still fail here.
+`custom_components.tuya_ble.cloud` and compare the normalized BLE address
+logged for each device with the address Home Assistant discovers. Note that
+`factory-infos` is the endpoint used to resolve that address, so a project can
+list devices correctly and still fail here.
 
 ## Supported devices list
 

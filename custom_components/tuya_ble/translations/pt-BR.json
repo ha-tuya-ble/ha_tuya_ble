@@ -5,9 +5,10 @@
         },
         "error": {
             "device_not_registered": "O dispositivo não está registrado na nuvem da Tuya",
-            "cloud_permission_denied": "A nuvem da Tuya recusou a solicitação: a assinatura do Cloud Development (IoT Core) está ausente ou expirada. Renove-a na plataforma Tuya IoT e tente novamente.",
+            "cloud_permission_denied": "A nuvem da Tuya recusou a solicitação: o pacote de permissões de API ou a assinatura do Cloud Development (IoT Core) está ausente ou expirado. Verifique os serviços do projeto de IoT e renove-os se necessário.",
             "cloud_no_devices": "A conta Tuya vinculada não retornou dispositivos. Vincule ao projeto de IoT a conta do aplicativo proprietária e verifique o data center.",
             "cloud_no_factory_mac": "A nuvem da Tuya retornou os dispositivos, mas nenhum expõe um endereço Bluetooth, portanto não podem ser associados.",
+            "cloud_sync_failed": "Não foi possível ler a nuvem da Tuya. Verifique as credenciais e a configuração do projeto de IoT e tente novamente.",
             "invalid_auth": "Autenticação inválida",
             "mobile_account_locked": "A conta Tuya está temporariamente bloqueada",
             "mobile_captcha_required": "A Tuya exige um captcha interativo. Insira manualmente as credenciais do dispositivo.",
@@ -778,9 +779,10 @@
     "options": {
         "error": {
             "device_not_registered": "O dispositivo não está registrado na nuvem da Tuya",
-            "cloud_permission_denied": "A nuvem da Tuya recusou a solicitação: a assinatura do Cloud Development (IoT Core) está ausente ou expirada. Renove-a na plataforma Tuya IoT e tente novamente.",
+            "cloud_permission_denied": "A nuvem da Tuya recusou a solicitação: o pacote de permissões de API ou a assinatura do Cloud Development (IoT Core) está ausente ou expirado. Verifique os serviços do projeto de IoT e renove-os se necessário.",
             "cloud_no_devices": "A conta Tuya vinculada não retornou dispositivos. Vincule ao projeto de IoT a conta do aplicativo proprietária e verifique o data center.",
             "cloud_no_factory_mac": "A nuvem da Tuya retornou os dispositivos, mas nenhum expõe um endereço Bluetooth, portanto não podem ser associados.",
+            "cloud_sync_failed": "Não foi possível ler a nuvem da Tuya. Verifique as credenciais e a configuração do projeto de IoT e tente novamente.",
             "invalid_auth": "Autenticação inválida",
             "mobile_account_locked": "A conta Tuya está temporariamente bloqueada",
             "mobile_captcha_required": "A Tuya exige um captcha interativo. Insira manualmente as credenciais do dispositivo.",
