@@ -20,13 +20,14 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from .const import DOMAIN
+from .const import DOMAIN, DPType
 from .devices import (
+    SMART_PLUG_CATEGORIES,
     SMART_PLUG_SWITCH_CODES,
     TuyaBLEData,
     TuyaBLEEntity,
     TuyaBLEProductInfo,
-    find_device_function,
+    find_writable_function,
     is_energy_plug,
 )
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
@@ -1083,6 +1084,8 @@ def get_mapping_by_device(device: TuyaBLEDevice) -> list[TuyaBLECategorySwitchMa
         if category.mapping is not None:
             return category.mapping
 
+    if device.category not in SMART_PLUG_CATEGORIES:
+        return []
     return get_energy_plug_mapping(device)
 
 
@@ -1097,8 +1100,8 @@ def get_energy_plug_mapping(device: TuyaBLEDevice) -> list[TuyaBLESwitchMapping]
     """
     if not is_energy_plug(device):
         return []
-    function = find_device_function(device, SMART_PLUG_SWITCH_CODES)
-    if function is None:
+    function = find_writable_function(device, SMART_PLUG_SWITCH_CODES)
+    if function is None or function.type != DPType.BOOLEAN:
         return []
     return [
         TuyaBLESwitchMapping(

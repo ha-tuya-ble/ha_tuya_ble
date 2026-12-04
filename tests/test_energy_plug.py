@@ -28,6 +28,7 @@ from custom_components.tuya_ble.sensor import (
 from custom_components.tuya_ble.switch import TuyaBLESwitch
 from custom_components.tuya_ble.switch import (
     get_energy_plug_mapping as get_plug_switch_mapping,
+    get_mapping_by_device as get_switch_mapping,
 )
 from custom_components.tuya_ble.tuya_ble import TuyaBLEDevice
 from custom_components.tuya_ble.tuya_ble.const import TuyaBLEDataPointType
@@ -103,6 +104,31 @@ def test_plug_switch_uses_the_device_data_point() -> None:
 def test_plug_switch_is_absent_without_the_signature() -> None:
     """Nothing is exposed for a device that is not a socket."""
     assert get_plug_switch_mapping(_device(_function("switch", 1, "Boolean"))) == []
+
+
+def test_generic_mapping_is_limited_to_socket_categories() -> None:
+    """A heater with metering data points is not turned into an outlet."""
+    device = _plug_device()
+    device._device_info = Mock(category="kt", product_id="heater")
+
+    assert is_energy_plug(device)
+    assert get_switch_mapping(device) == []
+
+
+def test_read_only_switch_is_not_treated_as_a_plug() -> None:
+    """A switch declared only in status_range cannot be written."""
+    device = TuyaBLEDevice(
+        Mock(), BLEDevice(name="readonly", address=ADDRESS, details="")
+    )
+    device.append_functions(
+        [],
+        [
+            _function("switch_1", 1, "Boolean"),
+            _function("cur_power", 19, unit="W", scale=1),
+        ],
+    )
+
+    assert not is_energy_plug(device)
 
 
 def test_a_socket_exposes_no_metering_sensors() -> None:
