@@ -456,6 +456,13 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Single/Double click and Long press support via events.</td>
     </tr>
     <tr>
+      <td><strong>Sockets</strong></td>
+      <td><code>cz</code>, <code>pc</code>, <code>tdq</code></td>
+      <td>Smart plug with energy metering</td>
+      <td>Any product id</td>
+      <td>Switch, built from the data point the device itself declares in the cloud specification, so no product id has to be listed. The switch is only created for a device in these categories that declares a writable socket switch together with at least one metering data point, which is what tells a socket apart from a plain switch. For a multi-gang power strip only the primary switch data point is exposed. No metering entities are exposed: sockets declare voltage, current, power and energy, but none of them reports those data points over Bluetooth. Experimental.</td>
+    </tr>
+    <tr>
       <td rowspan="3"><strong>Battery</strong></td>
       <td rowspan="3"><code>dcb</code></td>
       <td>Parkside Performance Smart Battery 4Ah</td>
