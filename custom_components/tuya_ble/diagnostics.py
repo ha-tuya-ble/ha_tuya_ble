@@ -19,10 +19,9 @@ from .const import (
     CONF_SEC_KEY,
     CONF_UUID,
     DOMAIN,
+    SENSITIVE_DP71_PRODUCT_IDS,
 )
 from .devices import TuyaBLEData
-
-SENSITIVE_DP71_PRODUCT_IDS = frozenset({"dappsdq4", "y2yaegze"})
 
 TO_REDACT = {
     CONF_ACCESS_ID,
