@@ -52,6 +52,10 @@ SMART_PLUG_ENERGY_CODES: Final = (
     DPCode.CUR_CURRENT,
     DPCode.ADD_ELE,
 )
+# Categories documented as sockets. The generic mapping is deliberately kept
+# to these categories so a heater or fan with metering data points cannot be
+# exposed as an outlet by accident.
+SMART_PLUG_CATEGORIES: Final = frozenset({"cz", "pc", "tdq"})
 
 from .base import IntegerTypeData, EnumTypeData
 
@@ -933,9 +937,21 @@ def find_device_function(
     return None
 
 
+def find_writable_function(
+    device: TuyaBLEDevice, codes: tuple[DPCode, ...]
+) -> TuyaBLEDeviceFunction | None:
+    """Return the first matching writable function, ignoring status ranges."""
+    for code in codes:
+        function = device.function.get(code)
+        if function is not None:
+            return function
+    return None
+
+
 def is_energy_plug(device: TuyaBLEDevice) -> bool:
     """Return whether the device describes a socket with energy metering."""
-    if find_device_function(device, SMART_PLUG_SWITCH_CODES) is None:
+    switch = find_writable_function(device, SMART_PLUG_SWITCH_CODES)
+    if switch is None or switch.type != DPType.BOOLEAN:
         return False
     return any(
         find_device_function(device, (code,)) is not None
