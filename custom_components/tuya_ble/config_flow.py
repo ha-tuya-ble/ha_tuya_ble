@@ -472,6 +472,14 @@ class TuyaBLEOptionsFlow(OptionsFlowWithConfigEntry):
                 self._pending_credentials,
                 save_data=True,
             )
+        except TuyaMobileDeviceNotFound:
+            # No secKey exists for this device anywhere, so it is not a
+            # protocol-v2 device: keep the cloud keys instead of asking the
+            # user for a key the cloud already provided.
+            return self.async_create_entry(
+                title=self.config_entry.title,
+                data=self._candidate_manager.data,
+            )
         except TuyaMobileError as error:
             self._mobile_error = _mobile_error_key(error)
             return await self.async_step_manual()
@@ -664,6 +672,16 @@ class TuyaBLEConfigFlow(ConfigFlow, domain=DOMAIN):
             await self._manager.get_mobile_device_credentials(
                 self._pending_credentials,
                 save_data=True,
+            )
+        except TuyaMobileDeviceNotFound:
+            # The mobile service holds no secKey for this device, so it is not
+            # a protocol-v2 device. Pair it with the cloud localKey alone (how
+            # such devices are set up) instead of sending the user to the
+            # manual form for a key that does not exist.
+            return self.async_create_entry(
+                title=self._pending_name or self._pending_address,
+                data={CONF_ADDRESS: self._pending_address},
+                options=self._data,
             )
         except TuyaMobileError as error:
             self._mobile_error = _mobile_error_key(error)

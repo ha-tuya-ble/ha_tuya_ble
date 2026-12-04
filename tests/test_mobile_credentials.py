@@ -805,6 +805,121 @@ async def test_initial_cloud_flow_shows_selector_only_when_sec_key_is_missing(
     assert created["options"][CONF_MOBILE_APP] == "smart_life"
 
 
+async def test_initial_device_without_any_sec_key_is_paired_with_the_cloud_key(
+    hass: HomeAssistant,
+) -> None:
+    """A device the mobile service has no secKey for is not a protocol-v2 device.
+
+    The socket of the reporter is listed by the OpenAPI and by the mobile
+    application without a secKey (it speaks protocol 3), so asking for mobile
+    credentials could only ever end in the manual form although its cloud
+    localKey pairs it fine.
+    """
+    flow = TuyaBLEConfigFlow()
+    flow.hass = hass
+    flow._data = _manager_data()
+    manager = HASSTuyaBLEDeviceManager(hass, flow._data)
+    flow._manager = manager
+    flow._discovered_devices[ADDRESS] = SimpleNamespace(
+        address=ADDRESS,
+        name="Fixture BLE",
+    )
+
+    with (
+        patch(
+            "custom_components.tuya_ble.config_flow.get_device_readable_name",
+            new=AsyncMock(return_value="Fixture BLE"),
+        ),
+        patch.object(
+            manager,
+            "get_device_credentials",
+            new=AsyncMock(return_value=_cloud_credentials()),
+        ),
+        patch.object(flow, "async_set_unique_id", new=AsyncMock()),
+        patch.object(flow, "_abort_if_unique_id_configured", new=Mock()),
+    ):
+        selector = await flow.async_step_device({CONF_ADDRESS: ADDRESS})
+        assert selector["type"] is FlowResultType.FORM
+        assert selector["step_id"] == "mobile_app"
+
+        with patch.object(
+            manager,
+            "get_mobile_device_credentials",
+            new=AsyncMock(
+                side_effect=TuyaMobileDeviceNotFound("no secKey for this device")
+            ),
+        ):
+            created = await flow.async_step_mobile_app({CONF_MOBILE_APP: "tuya_smart"})
+
+    assert created["type"] is FlowResultType.CREATE_ENTRY
+    assert created["data"][CONF_ADDRESS] == ADDRESS
+    assert created["options"][CONF_LOCAL_KEY] == OLD_LOCAL_KEY
+    assert CONF_SEC_KEY not in created["options"]
+    assert created["options"][CONF_DEVICE_ID] == DEVICE_ID
+    assert created["options"][CONF_PRODUCT_ID] == PRODUCT_ID
+
+
+async def test_options_refresh_without_a_mobile_sec_key_keeps_cloud_keys(
+    hass: HomeAssistant,
+) -> None:
+    """A refresh of a device with no secKey in the mobile service keeps its cloud keys."""
+    old_options = {
+        **_manager_data(sec_key=OLD_SEC_KEY),
+        CONF_KEEP_CONNECTION: False,
+        CONF_IDLE_DISCONNECT_DELAY: 123,
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_ADDRESS: ADDRESS},
+        options=old_options,
+        title="Fixture",
+    )
+    flow = TuyaBLEOptionsFlow(entry)
+    flow.hass = hass
+
+    async def cloud_lookup(
+        manager: HASSTuyaBLEDeviceManager,
+        address: str,
+        force_update: bool,
+        save_data: bool,
+    ) -> TuyaBLEDeviceCredentials:
+        manager.data.update(_device_data())
+        return _cloud_credentials()
+
+    with (
+        patch(
+            "custom_components.tuya_ble.config_flow._try_login",
+            new=AsyncMock(return_value=_login_data()),
+        ),
+        patch.object(
+            HASSTuyaBLEDeviceManager,
+            "get_device_credentials",
+            new=cloud_lookup,
+        ),
+    ):
+        selector = await flow.async_step_login(_login_input())
+        assert selector["type"] is FlowResultType.FORM
+        assert selector["step_id"] == "mobile_app"
+
+        assert flow._candidate_manager is not None
+        with patch.object(
+            flow._candidate_manager,
+            "get_mobile_device_credentials",
+            new=AsyncMock(
+                side_effect=TuyaMobileDeviceNotFound("no secKey for this device")
+            ),
+        ):
+            created = await flow.async_step_mobile_app({CONF_MOBILE_APP: "tuya_smart"})
+
+    assert created["type"] is FlowResultType.CREATE_ENTRY
+    assert created["data"][CONF_LOCAL_KEY] == OLD_LOCAL_KEY
+    assert CONF_SEC_KEY not in created["data"]
+    assert created["data"][CONF_MOBILE_APP] == "tuya_smart"
+    assert created["data"][CONF_KEEP_CONNECTION] is False
+    assert created["data"][CONF_IDLE_DISCONNECT_DELAY] == 123
+    assert entry.options == old_options
+
+
 async def test_initial_login_discards_cached_device_data_before_fresh_lookup(
     hass: HomeAssistant,
 ) -> None:
