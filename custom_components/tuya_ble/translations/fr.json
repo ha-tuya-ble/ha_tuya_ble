@@ -5,6 +5,10 @@
         },
         "error": {
             "device_not_registered": "L'appareil n'est pas enregistré dans le cloud Tuya",
+            "cloud_permission_denied": "Le cloud Tuya a refusé la requête : le forfait d'autorisations API ou l'abonnement Cloud Development (IoT Core) est absent ou expiré. Vérifiez les services du projet IoT et renouvelez-les si nécessaire.",
+            "cloud_no_devices": "Le compte Tuya associé n'a renvoyé aucun appareil. Associez au projet IoT le compte de l'application propriétaire et vérifiez son centre de données.",
+            "cloud_no_factory_mac": "Le cloud Tuya a renvoyé les appareils, mais aucun n'expose d'adresse Bluetooth : ils ne peuvent donc pas être mis en correspondance.",
+            "cloud_sync_failed": "Impossible de lire le cloud Tuya. Vérifiez les identifiants et la configuration du projet IoT, puis réessayez.",
             "invalid_auth": "Authentification invalide",
             "mobile_account_locked": "Le compte Tuya est temporairement verrouillé",
             "mobile_captcha_required": "Tuya exige un captcha interactif. Saisissez manuellement les identifiants de l'appareil.",
@@ -775,6 +779,10 @@
     "options": {
         "error": {
             "device_not_registered": "L'appareil n'est pas enregistré dans le cloud Tuya",
+            "cloud_permission_denied": "Le cloud Tuya a refusé la requête : le forfait d'autorisations API ou l'abonnement Cloud Development (IoT Core) est absent ou expiré. Vérifiez les services du projet IoT et renouvelez-les si nécessaire.",
+            "cloud_no_devices": "Le compte Tuya associé n'a renvoyé aucun appareil. Associez au projet IoT le compte de l'application propriétaire et vérifiez son centre de données.",
+            "cloud_no_factory_mac": "Le cloud Tuya a renvoyé les appareils, mais aucun n'expose d'adresse Bluetooth : ils ne peuvent donc pas être mis en correspondance.",
+            "cloud_sync_failed": "Impossible de lire le cloud Tuya. Vérifiez les identifiants et la configuration du projet IoT, puis réessayez.",
             "invalid_auth": "Authentification invalide",
             "mobile_account_locked": "Le compte Tuya est temporairement verrouillé",
             "mobile_captcha_required": "Tuya exige un captcha interactif. Saisissez manuellement les identifiants de l'appareil.",
