@@ -94,6 +94,9 @@ class TuyaCloudCacheItem:
     api: TuyaOpenAPI | None
     login: dict[str, Any]
     credentials: dict[str, dict[str, Any]]
+    # Account-level reason the last cache build failed. Kept per cache item so
+    # one Tuya account cannot overwrite the diagnostic of another.
+    last_cloud_error: str | None = None
 
 
 CONF_TUYA_LOGIN_KEYS = [
@@ -139,11 +142,23 @@ def _normalize_address(address: str) -> str:
     that is registered in the cloud can never be matched to the device seen
     over Bluetooth and setup fails with "Device is not registered in Tuya
     cloud".
+
+    Octets shorter than two digits are padded instead of silently changing the
+    address, and malformed values are returned unchanged rather than truncated.
     """
-    clean = address.replace("-", ":").replace(".", ":").strip().upper()
-    if ":" in clean:
-        return clean
-    return ":".join(clean[i : i + 2] for i in range(0, 12, 2))
+    if not address:
+        return ""
+    clean = address.strip().upper().replace("-", ":").replace(".", ":")
+    parts = [part for part in clean.split(":") if part]
+    if len(parts) == 6 and all(
+        1 <= len(part) <= 2 and all(char in "0123456789ABCDEF" for char in part)
+        for part in parts
+    ):
+        return ":".join(part.zfill(2) for part in parts)
+    compact = "".join(parts)
+    if len(compact) == 12 and all(char in "0123456789ABCDEF" for char in compact):
+        return ":".join(compact[i : i + 2] for i in range(0, 12, 2))
+    return clean
 
 
 class TuyaMobileIdentityMismatch(TuyaMobileApiError):
@@ -230,7 +245,12 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
     async def login(self, add_to_cache: bool = False) -> dict[Any, Any]:
         return await self._login(self._data, add_to_cache)
 
-    def _record_cloud_failure(self, what: str, response: dict[Any, Any]) -> None:
+    def _record_cloud_failure(
+        self,
+        item: TuyaCloudCacheItem,
+        what: str,
+        response: dict[Any, Any],
+    ) -> None:
         """Keep why a cloud lookup failed so it can be reported to the user.
 
         Without this the caller only ever sees an empty credential set and
@@ -239,14 +259,16 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
         account problem.
         """
         code = response.get(TUYA_RESPONSE_CODE)
+        code_text = str(code) if code is not None else ""
         msg = response.get(TUYA_RESPONSE_MSG)
-        if code in (
-            TUYA_API_PERMISSION_DENIED_CODE,
-            TUYA_API_SUBSCRIPTION_EXPIRED_CODE,
+        if code_text in (
+            str(TUYA_API_PERMISSION_DENIED_CODE),
+            str(TUYA_API_SUBSCRIPTION_EXPIRED_CODE),
         ) or (isinstance(msg, str) and "permission" in msg.lower()):
-            self.last_cloud_error = CLOUD_ERROR_PERMISSION_DENIED
+            item.last_cloud_error = CLOUD_ERROR_PERMISSION_DENIED
         else:
-            self.last_cloud_error = CLOUD_ERROR_SYNC_FAILED
+            item.last_cloud_error = CLOUD_ERROR_SYNC_FAILED
+        self.last_cloud_error = item.last_cloud_error
         _LOGGER.warning(
             "Tuya cloud %s request failed (code=%s, msg=%s); device credentials "
             "cannot be read until it succeeds",
@@ -265,7 +287,7 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
             TUYA_API_FACTORY_INFO_URL % (device_id),
         )
         if not self._is_login_success(fi_response):
-            self._record_cloud_failure("factory info", fi_response)
+            self._record_cloud_failure(item, "factory info", fi_response)
             return
 
         fi_response_result = fi_response.get(TUYA_RESPONSE_RESULT)
@@ -281,6 +303,12 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
             return
 
         mac = _normalize_address(raw_mac)
+        _LOGGER.debug(
+            "Tuya cloud device %s (%s) resolved to BLE address %s",
+            device.get("name"),
+            device_id,
+            mac,
+        )
         item.credentials[mac] = {
             CONF_ADDRESS: mac,
             CONF_UUID: device.get("uuid"),
@@ -304,22 +332,31 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
         reversed_mac = _normalize_address(":".join(reversed(mac.split(":"))))
         item.credentials.setdefault(reversed_mac, item.credentials[mac])
 
+        # Fetch the specification before the lock status so a transient failure
+        # of the status endpoint cannot leave the device without functions and
+        # status_range, as it did before the cache builder was refactored.
+        await self._fill_cache_specification(item, mac, device_id)
+
         if device.get("product_id") in BLE_UNLOCK_CHECK_STATUS_PRODUCT_IDS:
-            status_response = await self._hass.async_add_executor_job(
-                item.api.get,
-                TUYA_API_DEVICE_STATUS % device_id,
-            )
             try:
+                status_response = await self._hass.async_add_executor_job(
+                    item.api.get,
+                    TUYA_API_DEVICE_STATUS % device_id,
+                )
                 value = extract_ble_unlock_check(
                     status_response.get(TUYA_RESPONSE_RESULT, [])
                 )
             except ValueError:
                 _LOGGER.warning("Invalid timestamped BLE unlock check from Tuya cloud")
+            except Exception:
+                _LOGGER.warning(
+                    "Could not read the timestamped BLE unlock check for device %s",
+                    device_id,
+                    exc_info=True,
+                )
             else:
                 if value:
                     item.credentials[mac][CONF_BLE_UNLOCK_CHECK] = value
-
-        await self._fill_cache_specification(item, mac, device_id)
 
     async def _fill_cache_specification(
         self, item: TuyaCloudCacheItem, mac: str, device_id: str
@@ -339,13 +376,14 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
                 item.credentials[mac][CONF_STATUS_RANGE] = status
 
     async def _fill_cache_item(self, item: TuyaCloudCacheItem) -> None:
+        item.last_cloud_error = None
         self.last_cloud_error = None
         devices_response = await self._hass.async_add_executor_job(
             item.api.get,
             TUYA_API_DEVICES_URL % (item.api.token_info.uid),
         )
         if not self._is_login_success(devices_response):
-            self._record_cloud_failure("device list", devices_response)
+            self._record_cloud_failure(item, "device list", devices_response)
             return
 
         devices = devices_response.get(TUYA_RESPONSE_RESULT)
@@ -360,14 +398,15 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
                 # Nothing came back at all: the app account that owns the
                 # devices is not linked to this project, or it lives in a
                 # different data center.
-                self.last_cloud_error = CLOUD_ERROR_NO_DEVICES
+                item.last_cloud_error = CLOUD_ERROR_NO_DEVICES
                 _LOGGER.warning(
                     "Tuya cloud returned no devices for this account; no BLE "
                     "address can be resolved"
                 )
-            elif self.last_cloud_error is None:
+            elif item.last_cloud_error is None:
                 # Devices came back but none exposes a usable BLE MAC.
-                self.last_cloud_error = CLOUD_ERROR_NO_FACTORY_MAC
+                item.last_cloud_error = CLOUD_ERROR_NO_FACTORY_MAC
+        self.last_cloud_error = item.last_cloud_error
 
     async def build_cache(self) -> None:
         global _cache
@@ -418,6 +457,7 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
         credentials: dict[str, any] | None = None
         result: TuyaBLEDeviceCredentials | None = None
         normalized_address = _normalize_address(address)
+        self.last_cloud_error = None
 
         if not force_update and self._has_credentials(self._data):
             credentials = self._data.copy()
@@ -445,11 +485,21 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
                             )
                             await self._fill_cache_item(refreshed_item)
                             item.credentials = refreshed_item.credentials
+                            item.last_cloud_error = refreshed_item.last_cloud_error
                         else:
                             await self._fill_cache_item(item)
 
             if item:
                 credentials = item.credentials.get(normalized_address)
+                if credentials is None:
+                    # Only surface the account-level failure when the account
+                    # produced no usable credentials at all. A mixed account
+                    # must not report another device's failure for this address.
+                    self.last_cloud_error = (
+                        item.last_cloud_error if not item.credentials else None
+                    )
+                else:
+                    self.last_cloud_error = None
 
         if credentials:
             sec_key = credentials.get(CONF_SEC_KEY) or self._data.get(CONF_SEC_KEY)

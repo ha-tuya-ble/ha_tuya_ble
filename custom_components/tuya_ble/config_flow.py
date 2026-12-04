@@ -83,6 +83,7 @@ from .cloud import (
     CLOUD_ERROR_NO_DEVICES,
     CLOUD_ERROR_NO_FACTORY_MAC,
     CLOUD_ERROR_PERMISSION_DENIED,
+    CLOUD_ERROR_SYNC_FAILED,
     HASSTuyaBLEDeviceManager,
     TuyaMobileIdentityMismatch,
 )
@@ -138,6 +139,7 @@ CLOUD_ERROR_KEYS = {
     CLOUD_ERROR_PERMISSION_DENIED: "cloud_permission_denied",
     CLOUD_ERROR_NO_DEVICES: "cloud_no_devices",
     CLOUD_ERROR_NO_FACTORY_MAC: "cloud_no_factory_mac",
+    CLOUD_ERROR_SYNC_FAILED: "cloud_sync_failed",
 }
 
 
