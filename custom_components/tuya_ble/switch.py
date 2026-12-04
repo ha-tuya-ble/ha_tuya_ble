@@ -13,14 +13,22 @@ from homeassistant.components.switch import (
     SwitchDeviceClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import Platform, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import DOMAIN
-from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
+from .devices import (
+    SMART_PLUG_SWITCH_CODES,
+    TuyaBLEData,
+    TuyaBLEEntity,
+    TuyaBLEProductInfo,
+    find_device_function,
+    is_energy_plug,
+)
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,6 +57,7 @@ class TuyaBLESwitchMapping:
     is_available: TuyaBLESwitchIsAvailable = None
     getter: TuyaBLESwitchGetter = None
     setter: TuyaBLESwitchSetter = None
+    restore_state: bool = False
 
 
 def is_fingerbot_in_program_mode(
@@ -1074,10 +1083,41 @@ def get_mapping_by_device(device: TuyaBLEDevice) -> list[TuyaBLECategorySwitchMa
         if category.mapping is not None:
             return category.mapping
 
-    return []
+    return get_energy_plug_mapping(device)
 
 
-class TuyaBLESwitch(TuyaBLEEntity, SwitchEntity):
+def get_energy_plug_mapping(device: TuyaBLEDevice) -> list[TuyaBLESwitchMapping]:
+    """Expose the switch of a socket with metering that has no static mapping.
+
+    The data point comes from the device description itself, so a smart plug
+    works whatever product id it is sold under and no wrong data point can be
+    written. Only the switch is exposed: the metering data points such a device
+    declares are never reported over Bluetooth, so no metering entities are
+    created for them.
+    """
+    if not is_energy_plug(device):
+        return []
+    function = find_device_function(device, SMART_PLUG_SWITCH_CODES)
+    if function is None:
+        return []
+    return [
+        TuyaBLESwitchMapping(
+            dp_id=function.dp_id,
+            dp_type=TuyaBLEDataPointType.DT_BOOL,
+            description=SwitchEntityDescription(
+                key="switch",
+                device_class=SwitchDeviceClass.OUTLET,
+                icon="mdi:power-socket",
+            ),
+            # A socket keeps its relay closed while Home Assistant restarts and
+            # the device only reports the data point when it changes, so the
+            # last known state is restored instead of an invented "off".
+            restore_state=True,
+        )
+    ]
+
+
+class TuyaBLESwitch(TuyaBLEEntity, SwitchEntity, RestoreEntity):
     """Representation of a Tuya BLE Switch."""
 
     platform = Platform.SWITCH
@@ -1092,6 +1132,19 @@ class TuyaBLESwitch(TuyaBLEEntity, SwitchEntity):
     ) -> None:
         super().__init__(hass, coordinator, device, product, mapping.description)
         self._mapping = mapping
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if not self._mapping.restore_state:
+            return
+        last_state = await self.async_get_last_state()
+        if last_state is None or last_state.state not in (STATE_ON, STATE_OFF):
+            return
+        self._device.datapoints.get_or_create(
+            self._mapping.dp_id,
+            TuyaBLEDataPointType.DT_BOOL,
+            last_state.state == STATE_ON,
+        )
 
     @property
     def is_on(self) -> bool:
