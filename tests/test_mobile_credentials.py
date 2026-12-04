@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from importlib.metadata import version
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -29,6 +31,7 @@ from tuya_mobile import (
     TuyaMobileTransportError,
 )
 
+import custom_components.tuya_ble as integration
 from custom_components.tuya_ble import _async_update_listener, cloud as cloud_module
 from custom_components.tuya_ble.cloud import (
     HASSTuyaBLEDeviceManager,
@@ -215,6 +218,17 @@ def test_manual_form_rejects_an_invalid_sec_key() -> None:
 
     assert _validate_manual(manual_input, errors) is None
     assert errors[CONF_SEC_KEY] == "invalid_sec_key"
+
+
+def test_invalid_sec_key_is_translated_in_every_language() -> None:
+    """The new manual-form error is present in every translation."""
+    component_dir = Path(integration.__file__).parent
+    paths = [component_dir / "strings.json", *component_dir.glob("translations/*.json")]
+
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for section in ("config", "options"):
+            assert "invalid_sec_key" in data[section]["error"], path.name
 
 
 @pytest.mark.parametrize("mobile_app", ("smart_life", "tuya_smart"))
