@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import json
 from typing import Any, Iterable
 
@@ -66,6 +66,9 @@ _LOGGER = logging.getLogger(__name__)
 
 
 BLE_UNLOCK_CHECK_STATUS_PRODUCT_IDS = frozenset({"dappsdq4", "tkbdvrzr", "y2yaegze"})
+# Categories whose cloud MAC has been observed one octet away from the address
+# the device actually advertises. Other categories keep the old strict match.
+NEIGHBOUR_MAC_CATEGORIES = frozenset({"cz", "pc", "tdq"})
 
 
 def extract_ble_unlock_check(status_values: Any) -> str | None:
@@ -90,6 +93,9 @@ class TuyaCloudCacheItem:
     api: TuyaOpenAPI | None
     login: dict[str, Any]
     credentials: dict[str, dict[str, Any]]
+    # alias -> {source MAC: source device id}, resolved after all devices in
+    # the account have been read so an alias cannot hide a real owner.
+    neighbour_aliases: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 CONF_TUYA_LOGIN_KEYS = [
@@ -126,14 +132,12 @@ def _neighbour_addresses(address: str) -> list[str]:
     credentials could never be matched to the scanned device.
     """
     octets = address.split(":")
-    if len(octets) != 6:
+    if len(octets) != 6 or any(
+        len(octet) != 2 or any(char not in "0123456789ABCDEF" for char in octet)
+        for octet in octets
+    ):
         return []
-    try:
-        last = int(octets[-1], 16)
-    except ValueError:
-        # A MAC the cloud cannot be trusted to be well formed must never break
-        # the credential cache of the whole account.
-        return []
+    last = int(octets[-1], 16)
     return [
         ":".join([*octets[:-1], f"{candidate:02X}"])
         for candidate in ((last + 1) % 0x100, (last - 1) % 0x100)
@@ -274,20 +278,17 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
                                 reversed_mac, item.credentials[mac]
                             )
 
-                            # Same idea for devices that answer one octet away
-                            # from the MAC the cloud reports (see
-                            # _neighbour_addresses). Indexing the neighbours as
-                            # well lets those devices be set up through the
-                            # normal cloud flow with their specification; an
-                            # address a device genuinely owns always wins
-                            # because that key is written directly, and the
-                            # worst case of a wrong guess is a pairing failure,
-                            # exactly what happened before the alias.
-                            for neighbour in _neighbour_addresses(mac):
-                                if neighbour != mac:
-                                    item.credentials.setdefault(
-                                        neighbour, item.credentials[mac]
-                                    )
+                            # Some sockets answer one octet away from the MAC
+                            # the cloud reports (see _neighbour_addresses).
+                            # Collect the candidates here and resolve them once
+                            # every direct address is known, so an alias can
+                            # never hide a device that genuinely owns it.
+                            if device.get("category") in NEIGHBOUR_MAC_CATEGORIES:
+                                for neighbour in _neighbour_addresses(mac):
+                                    if neighbour != mac:
+                                        item.neighbour_aliases.setdefault(
+                                            neighbour, {}
+                                        )[mac] = device.get("id")
 
                             spec_response = await self._hass.async_add_executor_job(
                                 item.api.get,
@@ -344,6 +345,24 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
                                 status = spec_response_result.get("status")
                                 if status:
                                     item.credentials[mac][CONF_STATUS_RANGE] = status
+
+            for neighbour, sources in item.neighbour_aliases.items():
+                if len(sources) != 1:
+                    _LOGGER.debug(
+                        "Skipping ambiguous BLE address alias %s claimed by %s",
+                        neighbour,
+                        sorted(sources),
+                    )
+                    continue
+                source_mac, source_device_id = next(iter(sources.items()))
+                source = item.credentials.get(source_mac)
+                if (
+                    source is None
+                    or source.get(CONF_DEVICE_ID) != source_device_id
+                    or neighbour in item.credentials
+                ):
+                    continue
+                item.credentials[neighbour] = source
 
     async def build_cache(self) -> None:
         global _cache
