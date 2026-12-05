@@ -93,6 +93,8 @@ DEVICE_INFO_PAYLOAD_F4_PRODUCT_IDS = frozenset({"dappsdq4"})
 # silent unless the FD50 framing and the legacy key derivation are combined.
 # vllfabvs and z5ztlw3k (PARKSIDE Smart battery 4Ah) also ignore the
 # v2-encrypted device-info request.
+# dy4dh1q0 (A-OK AM24 venetian blind motor) only pairs with the legacy key
+# derivation.
 LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
     {
         "qcrilcpr",
@@ -104,6 +106,7 @@ LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
         "vllfabvs",
         "z5ztlw3k",
         "tkbdvrzr",
+        "dy4dh1q0",
     }
 )
 
