@@ -863,6 +863,9 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             "iv13iqhf": TuyaBLEProductInfo(  # device product_id
                 name="GRILLMEISTER Bluetooth Cooking Thermometer",
             ),
+            "3rzngbyy": TuyaBLEProductInfo(  # GTGT 2.4 A2 / BBQ-SHUNKANG
+                name="GRILLMEISTER Grill Thermometer",
+            ),
         },
     ),
 }
