@@ -49,6 +49,7 @@ from .const import (
 
 from ..const import (
     DPType,
+    SENSITIVE_DP71_PRODUCT_IDS,
 )
 
 from .exceptions import (

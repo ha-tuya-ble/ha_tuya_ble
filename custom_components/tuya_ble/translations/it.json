@@ -5,6 +5,10 @@
         },
         "error": {
             "device_not_registered": "Il dispositivo non è registrato nel cloud Tuya",
+            "cloud_permission_denied": "Il cloud Tuya ha rifiutato la richiesta: il pacchetto di autorizzazioni API o l'abbonamento Cloud Development (IoT Core) manca o è scaduto. Controlla i servizi del progetto IoT e rinnovali se necessario.",
+            "cloud_no_devices": "L'account Tuya collegato non ha restituito dispositivi. Collega al progetto IoT l'account dell'app proprietario e controlla il suo data center.",
+            "cloud_no_factory_mac": "Il cloud Tuya ha restituito i dispositivi, ma nessuno espone un indirizzo Bluetooth, quindi non possono essere associati.",
+            "cloud_sync_failed": "Impossibile leggere il cloud Tuya. Controlla le credenziali e la configurazione del progetto IoT, quindi riprova.",
             "invalid_auth": "Autenticazione non valida",
             "mobile_account_locked": "L'account Tuya è temporaneamente bloccato",
             "mobile_captcha_required": "Tuya richiede un captcha interattivo. Inserisci manualmente le credenziali del dispositivo.",
@@ -775,6 +779,10 @@
     "options": {
         "error": {
             "device_not_registered": "Il dispositivo non è registrato nel cloud Tuya",
+            "cloud_permission_denied": "Il cloud Tuya ha rifiutato la richiesta: il pacchetto di autorizzazioni API o l'abbonamento Cloud Development (IoT Core) manca o è scaduto. Controlla i servizi del progetto IoT e rinnovali se necessario.",
+            "cloud_no_devices": "L'account Tuya collegato non ha restituito dispositivi. Collega al progetto IoT l'account dell'app proprietario e controlla il suo data center.",
+            "cloud_no_factory_mac": "Il cloud Tuya ha restituito i dispositivi, ma nessuno espone un indirizzo Bluetooth, quindi non possono essere associati.",
+            "cloud_sync_failed": "Impossibile leggere il cloud Tuya. Controlla le credenziali e la configurazione del progetto IoT, quindi riprova.",
             "invalid_auth": "Autenticazione non valida",
             "mobile_account_locked": "L'account Tuya è temporaneamente bloccato",
             "mobile_captcha_required": "Tuya richiede un captcha interattivo. Inserisci manualmente le credenziali del dispositivo.",

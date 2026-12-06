@@ -63,7 +63,10 @@ async def test_diagnostics_unloaded_entry(hass: HomeAssistant) -> None:
     assert diagnostics["device"] == {"loaded": False}
 
 
-@pytest.mark.parametrize("product_id", ["dappsdq4", "other-model"])
+@pytest.mark.parametrize(
+    "product_id",
+    ["dappsdq4", "tkbdvrzr", "y2yaegze", "other-model"],
+)
 async def test_diagnostics_loaded_entry(hass: HomeAssistant, product_id: str) -> None:
     """Test diagnostics output when the config entry is loaded with device data."""
     entry = MockConfigEntry(
@@ -167,7 +170,7 @@ async def test_diagnostics_loaded_entry(hass: HomeAssistant, product_id: str) ->
             "type": "DT_RAW",
             "value": (
                 "**REDACTED**"
-                if product_id == "dappsdq4"
+                if product_id in {"dappsdq4", "tkbdvrzr", "y2yaegze"}
                 else b"synthetic-secret".hex()
             ),
         },
