@@ -333,7 +333,7 @@ mapping: dict[str, TuyaBLECategoryButtonMapping] = {
                 TuyaBLEButtonMapping(
                     dp_id=44,
                     dp_type=TuyaBLEDataPointType.DT_BOOL,
-                    value=True,
+                    value=False,
                     description=ButtonEntityDescription(
                         key="silence_alarm",
                         icon="mdi:bell-off-outline",

@@ -558,14 +558,14 @@ silently clamped. One-minute writes, expiry reports of zero and physical
 countdown alarms were verified on slots 1, 4, 5 and 6. A countdown control has
 not been found in the official app used during runtime testing.
 
-The **Silence alarm** button sends `true` to DP44 to acknowledge a sounding
-countdown alarm. Hardware tests showed that both Boolean values silenced the
-buzzer and cleared the alarm report, without muting subsequent alarms. The
-thermometer did not report DP44 in response to remote writes or a physical
-button press, so DP44 does not indicate whether the alarm is enabled or how it
-was silenced. This replaces **Alarm switch (unverified)**. Update any dashboard
-controls or automations to use the new button (`button.press`) and remove the
-old switch entity if it remains listed as unavailable.
+The **Silence alarm** button sends `false` to DP44 to acknowledge a sounding
+countdown or temperature-target alarm. Hardware tests confirmed that this can
+stop the buzzer without muting subsequent alarms. The thermometer did not
+report DP44 in response to remote writes or a physical button press, so DP44
+does not indicate whether the alarm is enabled or how it was silenced. This
+replaces **Alarm switch (unverified)**. Update any dashboard controls or
+automations to use the new button (`button.press`) and remove the old switch
+entity if it remains listed as unavailable.
 
 Six countdown-alarm binary sensors decode DP22's bitmap, with bits 0–5
 corresponding to probes 1–6. Hardware tests verified slots 1 (`01`), 4 (`08`),
