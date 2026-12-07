@@ -122,6 +122,24 @@
             },
             "probe_6_countdown_alarm": {
                 "name": "探针 6 倒计时报警"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "探针 1 目标温度报警"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "探针 2 目标温度报警"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "探针 3 目标温度报警"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "探针 4 目标温度报警"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "探针 5 目标温度报警"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "探针 6 目标温度报警"
             }
         },
         "button": {

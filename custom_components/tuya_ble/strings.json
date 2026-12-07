@@ -122,6 +122,24 @@
             },
             "probe_6_countdown_alarm": {
                 "name": "Probe 6 countdown alarm"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Probe 1 target temperature alarm"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Probe 2 target temperature alarm"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Probe 3 target temperature alarm"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Probe 4 target temperature alarm"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Probe 5 target temperature alarm"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Probe 6 target temperature alarm"
             }
         },
         "button": {

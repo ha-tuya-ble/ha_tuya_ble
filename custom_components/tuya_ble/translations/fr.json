@@ -122,6 +122,24 @@
             },
             "probe_6_countdown_alarm": {
                 "name": "Alarme du compte à rebours de la sonde 6"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 1"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 2"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 3"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 4"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 5"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 6"
             }
         },
         "button": {

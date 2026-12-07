@@ -122,6 +122,24 @@
             },
             "probe_6_countdown_alarm": {
                 "name": "Allarme conto alla rovescia sonda 6"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Allarme temperatura obiettivo sonda 1"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Allarme temperatura obiettivo sonda 2"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Allarme temperatura obiettivo sonda 3"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Allarme temperatura obiettivo sonda 4"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Allarme temperatura obiettivo sonda 5"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Allarme temperatura obiettivo sonda 6"
             }
         },
         "button": {

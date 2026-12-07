@@ -89,15 +89,19 @@ mapping: dict[str, TuyaBLECategoryBinarySensorMapping] = {
         products={
             "o3nnpkat": [
                 TuyaBLEBinarySensorMapping(
-                    dp_id=22,
+                    dp_id=dp_id,
                     dp_type=TuyaBLEDataPointType.DT_BITMAP,
                     bit=probe - 1,
                     require_current_report=True,
                     description=BinarySensorEntityDescription(
-                        key=f"probe_{probe}_countdown_alarm",
+                        key=f"probe_{probe}_{alarm}_alarm",
                         device_class=BinarySensorDeviceClass.PROBLEM,
-                        icon="mdi:timer-alert",
+                        icon=icon,
                     ),
+                )
+                for dp_id, alarm, icon in (
+                    (22, "countdown", "mdi:timer-alert"),
+                    (23, "target_temperature", "mdi:thermometer-alert"),
                 )
                 for probe in range(1, 7)
             ],

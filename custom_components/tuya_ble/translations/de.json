@@ -122,6 +122,24 @@
             },
             "probe_6_countdown_alarm": {
                 "name": "Countdown-Alarm Sonde 6"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 1"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 2"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 3"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 4"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 5"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 6"
             }
         },
         "button": {

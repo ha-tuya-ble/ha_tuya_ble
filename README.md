@@ -149,7 +149,7 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td><code>swtz</code></td>
       <td>BTH08 Smart Meat Thermometer</td>
       <td><code>o3nnpkat</code></td>
-      <td>Six probes with target temperatures and countdown controls; battery status, temperature unit and a Silence alarm button.</td>
+      <td>Six probes with target temperatures, countdown controls and per-probe alarms; battery status, temperature unit and a Silence alarm button.</td>
     </tr>
     <tr>
       <td><strong>CO2 sensors</strong></td>
@@ -574,10 +574,18 @@ clear the active alarm bit; a change to `00` does not identify which button was
 used. When slots 5 and 1 expired a couple of seconds apart, the thermometer
 reported their bits in succession, not together. Simultaneous alarm bits and
 whether one button press clears more than one alarm are unverified. These
-sensors track the reported alarm independently of probe presence. With a held
-BLE connection, a disconnect makes them unavailable, and their state remains
-unknown after reconnection until a fresh DP22 report arrives.
-DP23 remains unmapped because its meaning is unverified.
+sensors track the reported alarm independently of probe presence.
+
+Six target-temperature alarm binary sensors decode DP23's bitmap, also using
+bits 0–5 for probes 1–6. Hardware tests verified slot 4 (`08`) and slot 5
+(`10`) while DP22 stayed clear. The sensors follow the thermometer's alarm
+report, not a comparison of the current and target temperatures. For example,
+slot 5 cleared after the Silence alarm command while still above target, then
+reported a new alarm when warmed again after cooling.
+
+Both sets of alarm sensors become unavailable when the held BLE connection
+is lost. After reconnecting, each set remains unknown until its own bitmap
+is reported again.
 
 ### Fingerbots Programming Note
 All features available in Home Assistant, programming (series of actions) is implemented for Fingerbot Plus.
