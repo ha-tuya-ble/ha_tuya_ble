@@ -720,6 +720,7 @@ class TuyaBLEDevice:
             self.rssi,
         )
         if was_paired:
+            self._fire_disconnected_callbacks()
             _LOGGER.debug(
                 "%s: Scheduling reconnect; RSSI: %s",
                 self.address,

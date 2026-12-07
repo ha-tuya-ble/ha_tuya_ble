@@ -218,11 +218,14 @@ async def test_bth08_disconnect_has_no_grace_period(hass, freezer, notification)
     try:
         coordinator._async_handle_connect()
         listener.reset_mock()
-        device._client = None
-        device._is_paired = False
         if notification == "callback":
-            coordinator._async_handle_disconnect()
+            client = device._client
+            client.is_connected = False
+            device._release_and_reconnect = AsyncMock()
+            device._disconnected(client)
         else:
+            device._client = None
+            device._is_paired = False
             await _advance(hass, freezer, 31)
         assert not coordinator.connected
         assert coordinator._unsub_disconnect is None

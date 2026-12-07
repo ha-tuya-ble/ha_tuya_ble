@@ -314,8 +314,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
 
         # Inspect the same link/pairing state used by the diagnostics. This
         # performs no BLE I/O and does not depend on fresh temperature reports.
-        client = self._device._client
-        if client and client.is_connected and self._device._is_paired:
+        if self._device.is_connected:
             self._async_handle_connect()
         elif not self._disconnected:
             self._async_handle_disconnect()
@@ -367,7 +366,9 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     @callback
     def _async_handle_disconnect(self) -> None:
         """Trigger the callbacks for disconnected."""
-        if self._device.keep_connection and self._device.product_id == "o3nnpkat":
+        if not self._device.keep_connection:
+            return  # An idle disconnect does not invalidate on-demand reports.
+        if self._device.product_id == "o3nnpkat":
             if self._unsub_disconnect is not None:
                 self._unsub_disconnect()
                 self._unsub_disconnect = None
