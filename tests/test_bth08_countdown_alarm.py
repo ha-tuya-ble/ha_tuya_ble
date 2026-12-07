@@ -32,7 +32,7 @@ async def test_alarm_bitmap_lifecycle(hass, probe):
         coordinator._async_handle_connect()
         assert entity.available
         assert entity.is_on is None
-        # Replay observed slots 4 and 6 and their combined bitmap, plus other bits.
+        # Replay observed individual alarm bits and hypothetical combined bitmaps.
         for mask in (0, 8, 32, 40, 1, 2, 4, 16, 63, 0):
             device.datapoints._update_from_device(
                 22, 0, 0, TuyaBLEDataPointType.DT_BITMAP, bytes([mask])
@@ -45,11 +45,15 @@ async def test_alarm_bitmap_lifecycle(hass, probe):
         coordinator._async_handle_update([device.datapoints[22]])
         coordinator._async_handle_disconnect()
         assert not entity.available
-        assert (
-            entity.is_on is True
-        )  # Preserve the reading without claiming availability.
+        assert device.datapoints[22].value == bytes([1 << (probe - 1)])
         coordinator._async_handle_connect()
         assert entity.available
+        assert entity.is_on is None  # Do not publish a cached alarm after reconnect.
+        device.datapoints._update_from_device(
+            27, 0, 0, TuyaBLEDataPointType.DT_VALUE, 0
+        )
+        coordinator._async_handle_update([device.datapoints[27]])
+        assert entity.is_on is None  # Unrelated reports do not restore the stale bit.
         device.datapoints._update_from_device(
             22, 0, 0, TuyaBLEDataPointType.DT_BITMAP, b"\x00"
         )

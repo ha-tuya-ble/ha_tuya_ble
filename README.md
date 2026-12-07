@@ -525,9 +525,10 @@ corresponding to probes 1–6. Runtime tests verified slot 4 (`08`) and slot 6
 (`20`): a one-minute setting triggered the physical alarm, the countdown
 reported zero, and the corresponding DP22 bit cleared after silencing the
 alarm on the device. Other alarm bits and simultaneous alarms are inferred
-from this layout and still need physical confirmation. Missing DP22 leaves
-alarm states unknown; a disconnected thermometer makes them unavailable.
-These sensors track the reported alarm independently of probe presence.
+from this layout and still need physical confirmation. These sensors track the
+reported alarm independently of probe presence. With a held BLE connection, a
+disconnect makes them unavailable, and their state remains unknown after
+reconnection until a fresh DP22 report arrives.
 DP23 remains unmapped because its meaning is unverified.
 
 ### Fingerbots Programming Note

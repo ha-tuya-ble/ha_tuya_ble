@@ -294,6 +294,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
         self._device = device
         self._disconnected: bool = True
         self._unsub_disconnect: CALLBACK_TYPE | None = None
+        self._received_datapoints: set[int] = set()
         self.last_updates: list[TuyaBLEDataPoint] | None = None
         device.register_connected_callback(self._async_handle_connect)
         device.register_callback(self._async_handle_update)
@@ -306,6 +307,10 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
             # so availability follows "has been reached", not "is connected".
             return self._device.reachable
         return not self._disconnected
+
+    def has_current_datapoint(self, dp_id: int) -> bool:
+        """Return whether the device reported a datapoint since the last link loss."""
+        return dp_id in self._received_datapoints
 
     async def _async_update_data(self) -> None:
         """Check the held BLE link even if no disconnect callback arrived."""
@@ -339,6 +344,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     @callback
     def _async_handle_update(self, updates: list[TuyaBLEDataPoint]) -> None:
         """Just trigger the callbacks."""
+        self._received_datapoints.update(update.id for update in updates)
         self._async_handle_connect()
         self.last_updates = updates
         self.async_set_updated_data(None)
@@ -359,6 +365,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     def _set_disconnected(self, _: None) -> None:
         """Invoke the idle timeout callback, called when the alarm fires."""
         self.last_updates = None
+        self._received_datapoints.clear()
         self._disconnected = True
         self._unsub_disconnect = None
         self.async_update_listeners()
