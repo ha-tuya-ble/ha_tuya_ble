@@ -1133,6 +1133,14 @@ class TuyaBLEDevice:
             await asyncio.sleep(delay)
         if self._stopped:
             return
+        # Initial setup already requests status. Only a previously reached
+        # BTH08 recovering its held connection needs a request here.
+        refresh_status = (
+            self.keep_connection
+            and self.product_id == "o3nnpkat"
+            and self.reachable
+            and not self.is_connected
+        )
         _LOGGER.debug("%s: Reconnect, ensuring connection", self.address)
         async with self._seq_num_lock:
             self._current_seq_num = 1
@@ -1148,6 +1156,16 @@ class TuyaBLEDevice:
             _LOGGER.debug(
                 "%s: Reconnect, unexpected error", self.address, exc_info=True
             )
+        else:
+            if refresh_status and self.is_connected:
+                try:
+                    await self.update()
+                except Exception:  # pylint: disable=broad-except
+                    _LOGGER.debug(
+                        "%s: Status request after reconnect failed",
+                        self.address,
+                        exc_info=True,
+                    )
 
     @property
     def is_connected(self) -> bool:

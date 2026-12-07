@@ -44,9 +44,10 @@ async def test_saved_device_loads_and_connects_when_seen(
 
     async def update(device: TuyaBLEDevice) -> None:
         assert device._ble_device is real_device
-        device._client = Mock(is_connected=True)
-        device._is_paired = True
-        device._fire_connected_callbacks()
+        if not device.is_connected:
+            device._client = Mock(is_connected=True)
+            device._is_paired = True
+            device._fire_connected_callbacks()
 
     with (
         patch(

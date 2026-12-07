@@ -114,20 +114,48 @@ async def test_reconnect_cancels_timeout_and_next_disconnect_rearms_it(
     await coordinator.async_shutdown()
 
 
-async def test_device_connect_requests_status_after_reconnect(
-    hass: HomeAssistant,
+@pytest.mark.parametrize(
+    (
+        "product_id",
+        "keep_connection",
+        "previously_reached",
+        "already_connected",
+        "refresh",
+    ),
+    [
+        ("o3nnpkat", True, True, False, True),
+        ("o3nnpkat", True, False, False, False),
+        ("o3nnpkat", True, True, True, False),
+        ("o3nnpkat", False, True, False, False),
+        ("another_product", True, True, False, False),
+    ],
+)
+async def test_status_request_after_automatic_reconnect(
+    product_id: str,
+    keep_connection: bool,
+    previously_reached: bool,
+    already_connected: bool,
+    refresh: bool,
 ) -> None:
-    """A connection-ready callback requests fresh datapoints after reconnect."""
-    device = _make_device()
+    """Only a held BTH08 link that was lost needs a reconnect status request."""
+    device = _make_device(keep_connection=keep_connection)
+    device._device_info = Mock(product_id=product_id)
+    device._last_connected_at = 1.0 if previously_reached else None
+    device._client.is_connected = already_connected
+    device._is_paired = already_connected
     device.update = AsyncMock()
-    coordinator = TuyaBLECoordinator(hass, device)
-    try:
-        coordinator._async_handle_disconnect()
-        device._fire_connected_callbacks()
-        await hass.async_block_till_done()
+
+    async def ensure_connected():
+        device._client.is_connected = True
+        device._is_paired = True
+
+    device._ensure_connected = AsyncMock(side_effect=ensure_connected)
+    await device._reconnect()
+    device._ensure_connected.assert_awaited_once_with()
+    if refresh:
         device.update.assert_awaited_once_with()
-    finally:
-        await coordinator.async_shutdown()
+    else:
+        device.update.assert_not_awaited()
 
 
 async def test_quiet_connected_device_does_not_expire(
