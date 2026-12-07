@@ -47,9 +47,7 @@ from .const import (
     TuyaBLEDataPointType,
 )
 
-from ..const import (
-    DPType,
-)
+from ..const import DPType, SENSITIVE_DP71_PRODUCT_IDS
 
 from .exceptions import (
     TuyaBLEError,
