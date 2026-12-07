@@ -957,22 +957,6 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
             ],
         },
     ),
-    "swtz": TuyaBLECategorySwitchMapping(
-        products={
-            "o3nnpkat": [
-                TuyaBLESwitchMapping(
-                    dp_id=44,
-                    # Boolean writes are acknowledged, but the physical
-                    # alarm behavior is unverified; do not assume a beep trigger.
-                    description=SwitchEntityDescription(
-                        key="alarm_switch",
-                        icon="mdi:alarm",
-                        entity_category=EntityCategory.CONFIG,
-                    ),
-                ),
-            ],
-        },
-    ),
     "gcj": TuyaBLECategorySwitchMapping(
         products={
             "9hdajpiw": [

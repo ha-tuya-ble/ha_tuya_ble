@@ -123,6 +123,9 @@
             }
         },
         "button": {
+            "silence_alarm": {
+                "name": "Silence alarm"
+            },
             "push": {
                 "name": "Push"
             },
@@ -715,9 +718,6 @@
             },
             "switch_go": {
                 "name": "Mowing switch"
-            },
-            "alarm_switch": {
-                "name": "Alarm switch (unverified)"
             },
             "rain_delay": {
                 "name": "Rain delay"

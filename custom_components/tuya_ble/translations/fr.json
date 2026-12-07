@@ -123,6 +123,9 @@
             }
         },
         "button": {
+            "silence_alarm": {
+                "name": "Couper le son de l’alarme"
+            },
             "push": {
                 "name": "Pousser"
             },
@@ -732,9 +735,6 @@
             },
             "rain_delay": {
                 "name": "Délai de pluie"
-            },
-            "alarm_switch": {
-                "name": "Interrupteur d’alarme (non vérifié)"
             }
         },
         "text": {

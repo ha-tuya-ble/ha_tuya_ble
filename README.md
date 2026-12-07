@@ -144,7 +144,7 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td><code>swtz</code></td>
       <td>BTH08 Smart Meat Thermometer</td>
       <td><code>o3nnpkat</code></td>
-      <td>Six probes with target temperatures and countdown controls; battery status, temperature unit and an unverified alarm switch (DP44).</td>
+      <td>Six probes with target temperatures and countdown controls; battery status, temperature unit and a Silence alarm button.</td>
     </tr>
     <tr>
       <td><strong>CO2 sensors</strong></td>
@@ -507,28 +507,28 @@ reported at expiry. Countdown controls are unavailable for absent probes,
 using the same presence check as their temperatures. Previously observed raw
 values above the schema's 1440-minute maximum remain unexplained and are not
 silently clamped. One-minute writes, expiry reports of zero and physical
-countdown alarms were verified on slots 4 and 6. A countdown control has not
-been found in the
-official app used during runtime testing.
+countdown alarms were verified on slots 1, 4, 5 and 6. A countdown control has
+not been found in the official app used during runtime testing.
 
-DP44 is exposed as **Alarm switch (unverified)**, retaining the existing
-`alarm_switch` entity key. Boolean writes from Home Assistant were acknowledged
-with Tuya result `0`, but toggling the switch did not cause the BTH08 to beep.
-An acknowledged write establishes command acceptance, not a physical alarm
-response. DP44's exact meaning, including any relationship to mute or
-temperature/countdown alarms, remains unverified. It must not be used as an
-immediate beeper trigger. Physical testing is needed to correlate its state
-with the device/app controls and with an actual alarm event.
+The **Silence alarm** button sends `true` to DP44 to acknowledge a sounding
+countdown alarm. Hardware tests showed that both Boolean values silenced the
+buzzer and cleared the alarm report, without muting subsequent alarms. The
+thermometer did not report DP44 in response to remote writes or a physical
+button press, so DP44 does not indicate whether the alarm is enabled or how it
+was silenced. This replaces **Alarm switch (unverified)**. Update any dashboard
+controls or automations to use the new button (`button.press`) and remove the
+old switch entity if it remains listed as unavailable.
 
 Six countdown-alarm binary sensors decode DP22's bitmap, with bits 0–5
-corresponding to probes 1–6. Runtime tests verified slot 4 (`08`) and slot 6
-(`20`): a one-minute setting triggered the physical alarm, the countdown
-reported zero, and the corresponding DP22 bit cleared after silencing the
-alarm on the device. Other alarm bits and simultaneous alarms are inferred
-from this layout and still need physical confirmation. These sensors track the
-reported alarm independently of probe presence. With a held BLE connection, a
-disconnect makes them unavailable, and their state remains unknown after
-reconnection until a fresh DP22 report arrives.
+corresponding to probes 1–6. Hardware tests verified slots 1 (`01`), 4 (`08`),
+5 (`10`) and 6 (`20`). Both the physical button and the DP44 command
+clear the active alarm bit; a change to `00` does not identify which button was
+used. When slots 5 and 1 expired a couple of seconds apart, the thermometer
+reported their bits in succession, not together. Simultaneous alarm bits and
+whether one button press clears more than one alarm are unverified. These
+sensors track the reported alarm independently of probe presence. With a held
+BLE connection, a disconnect makes them unavailable, and their state remains
+unknown after reconnection until a fresh DP22 report arrives.
 DP23 remains unmapped because its meaning is unverified.
 
 ### Fingerbots Programming Note

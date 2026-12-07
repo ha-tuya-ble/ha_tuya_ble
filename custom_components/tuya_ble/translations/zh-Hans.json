@@ -123,6 +123,9 @@
             }
         },
         "button": {
+            "silence_alarm": {
+                "name": "消除警报"
+            },
             "push": {
                 "name": "按下"
             },
@@ -732,9 +735,6 @@
             },
             "rain_delay": {
                 "name": "雨天延迟"
-            },
-            "alarm_switch": {
-                "name": "警报开关（未验证）"
             }
         },
         "text": {

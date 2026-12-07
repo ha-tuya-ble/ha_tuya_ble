@@ -123,6 +123,9 @@
             }
         },
         "button": {
+            "silence_alarm": {
+                "name": "Silenciar alarme"
+            },
             "push": {
                 "name": "Pressionar"
             },
@@ -732,9 +735,6 @@
             },
             "rain_delay": {
                 "name": "Atraso por chuva"
-            },
-            "alarm_switch": {
-                "name": "Interruptor de alarme (não verificado)"
             }
         },
         "text": {

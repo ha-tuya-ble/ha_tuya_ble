@@ -123,6 +123,9 @@
             }
         },
         "button": {
+            "silence_alarm": {
+                "name": "Alarm stummschalten"
+            },
             "push": {
                 "name": "Drücken"
             },
@@ -732,9 +735,6 @@
             },
             "rain_delay": {
                 "name": "Regenverzögerung"
-            },
-            "alarm_switch": {
-                "name": "Alarmschalter (nicht bestätigt)"
             }
         },
         "text": {

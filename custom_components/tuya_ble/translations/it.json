@@ -123,6 +123,9 @@
             }
         },
         "button": {
+            "silence_alarm": {
+                "name": "Silenzia allarme"
+            },
             "push": {
                 "name": "Premi"
             },
@@ -732,9 +735,6 @@
             },
             "rain_delay": {
                 "name": "Ritardo per pioggia"
-            },
-            "alarm_switch": {
-                "name": "Interruttore allarme (non verificato)"
             }
         },
         "text": {
