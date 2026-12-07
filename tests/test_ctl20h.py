@@ -60,7 +60,8 @@ async def test_ctl20h_lock_state_and_commands(hass: HomeAssistant) -> None:
     )
 
     device = TuyaBLEDevice(
-        Mock(), BLEDevice(name="Test lock", address="02:00:00:00:00:02", details="")
+        Mock(),
+        BLEDevice(name="Test lock", address="02:00:00:00:00:02", details="", rssi=-50),
     )
     device._device_info = TuyaBLEDeviceCredentials(
         uuid="testuuid00000002",
