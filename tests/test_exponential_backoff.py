@@ -17,7 +17,9 @@ from custom_components.tuya_ble.tuya_ble.manager import TuyaBLEDeviceCredentials
 
 
 def _create_mock_ble_device() -> BLEDevice:
-    return BLEDevice(name="MockTuyaDevice", address="00:11:22:33:44:55", details=None)
+    return BLEDevice(
+        name="MockTuyaDevice", address="00:11:22:33:44:55", details=None, rssi=-50
+    )
 
 
 @pytest.mark.asyncio
@@ -71,6 +73,7 @@ async def test_successful_connection_resets_backoff():
 
     mock_client = AsyncMock()
     mock_client.is_connected = True
+    mock_client.services = MagicMock()
     mock_client.services.get_characteristic.return_value = MagicMock()
 
     # _ensure_connected sets _is_paired = True when FUN_SENDER_PAIR response succeeds.
@@ -78,9 +81,16 @@ async def test_successful_connection_resets_backoff():
         device._is_paired = True
         return True
 
-    with patch.object(device, "_start_notify_with_retry", return_value=True), \
-         patch.object(device, "_send_packet_while_connected", side_effect=mock_send_packet), \
-         patch("custom_components.tuya_ble.tuya_ble.tuya_ble.establish_connection", return_value=mock_client):
+    with (
+        patch.object(device, "_start_notify_with_retry", return_value=True),
+        patch.object(
+            device, "_send_packet_while_connected", side_effect=mock_send_packet
+        ),
+        patch(
+            "custom_components.tuya_ble.tuya_ble.tuya_ble.establish_connection",
+            return_value=mock_client,
+        ),
+    ):
         await device._ensure_connected()
 
     assert device._reconnect_backoff == RECONNECT_BACKOFF_MIN
@@ -109,6 +119,8 @@ async def test_stop_cancels_reconnect_and_prevents_retries():
     assert device._reconnect_task.cancelled() or device._reconnect_task.done()
 
     # Further attempt to ensure_connected should return early without connecting
-    with patch("custom_components.tuya_ble.tuya_ble.tuya_ble.establish_connection") as mock_est:
+    with patch(
+        "custom_components.tuya_ble.tuya_ble.tuya_ble.establish_connection"
+    ) as mock_est:
         await device._ensure_connected()
         mock_est.assert_not_called()
