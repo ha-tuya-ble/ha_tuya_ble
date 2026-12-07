@@ -217,6 +217,29 @@ def machine_zones_getter(self: TuyaBLESensor) -> None:
     _parkside_report(self, entries, "zones")
 
 
+# Grill thermometers report +/-655350 (+/-65535.0 degrees) on a probe
+# temperature datapoint while that probe is unplugged. Report 0 instead
+# of the sentinel so history graphs keep a usable Y axis.
+PROBE_DISCONNECTED_RAW = 655350
+PROBE_RAW_MIN = -1000  # -100.0 degrees
+PROBE_RAW_MAX = 10000  # 1000.0 degrees
+
+
+def probe_temperature_getter(self: TuyaBLESensor) -> None:
+    """Read a probe temperature, mapping the "probe unplugged" sentinel to 0."""
+    datapoint = self._device.datapoints[self._mapping.dp_id]
+    if datapoint is None or datapoint.value is None:
+        return
+    try:
+        raw = int(datapoint.value)
+    except (TypeError, ValueError):
+        return
+    if abs(raw) == PROBE_DISCONNECTED_RAW or not PROBE_RAW_MIN <= raw <= PROBE_RAW_MAX:
+        self._attr_native_value = 0.0
+    else:
+        self._attr_native_value = raw / self._mapping.coefficient
+
+
 @dataclass
 class TuyaBLECategorySensorMapping:
     """Models a dict of products and their mappings"""
@@ -2662,29 +2685,37 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     ),
     "swtz": TuyaBLECategorySensorMapping(
         products={
-            "iv13iqhf": [  # Lidl GRILLMEISTER Bluetooth Cooking Thermometer
-                TuyaBLEBatteryMapping(dp_id=1),
-                TuyaBLETemperatureMapping(
-                    dp_id=2,
-                    coefficient=10.0,
-                    description=SensorEntityDescription(
-                        key="probe_1_temperature",
-                        device_class=SensorDeviceClass.TEMPERATURE,
-                        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-                        state_class=SensorStateClass.MEASUREMENT,
+            **dict.fromkeys(
+                [
+                    "iv13iqhf",  # Lidl GRILLMEISTER Bluetooth Cooking Thermometer
+                    "3rzngbyy",  # Lidl GRILLMEISTER Grill Thermometer GTGT 2.4 A2
+                ],
+                [
+                    TuyaBLEBatteryMapping(dp_id=1),
+                    TuyaBLETemperatureMapping(
+                        dp_id=2,
+                        coefficient=10.0,
+                        description=SensorEntityDescription(
+                            key="probe_1_temperature",
+                            device_class=SensorDeviceClass.TEMPERATURE,
+                            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                            state_class=SensorStateClass.MEASUREMENT,
+                        ),
+                        getter=probe_temperature_getter,
                     ),
-                ),
-                TuyaBLETemperatureMapping(
-                    dp_id=3,
-                    coefficient=10.0,
-                    description=SensorEntityDescription(
-                        key="probe_2_temperature",
-                        device_class=SensorDeviceClass.TEMPERATURE,
-                        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-                        state_class=SensorStateClass.MEASUREMENT,
+                    TuyaBLETemperatureMapping(
+                        dp_id=3,
+                        coefficient=10.0,
+                        description=SensorEntityDescription(
+                            key="probe_2_temperature",
+                            device_class=SensorDeviceClass.TEMPERATURE,
+                            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                            state_class=SensorStateClass.MEASUREMENT,
+                        ),
+                        getter=probe_temperature_getter,
                     ),
-                ),
-            ],
+                ],
+            ),
         },
     ),
     "mt": TuyaBLECategorySensorMapping(

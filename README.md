@@ -487,11 +487,16 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Lawn mower entity (start / pause / dock), command and schedule buttons, battery, activity, warning, error and work logs, schedule and zones, running time, rain delay, rain mode, hedgehog protection and blade stop. Experimental</td>
     </tr>
     <tr>
-      <td><strong>Cooking thermometers</strong></td>
-      <td><code>swtz</code></td>
+      <td rowspan="2"><strong>Cooking thermometers</strong></td>
+      <td rowspan="2"><code>swtz</code></td>
       <td>Lidl GRILLMEISTER Bluetooth Cooking Thermometer</td>
       <td><code>iv13iqhf</code></td>
-      <td>Two probe temperatures and battery</td>
+      <td>Two probe temperatures and battery. An unplugged probe reads 0 °C.</td>
+    </tr>
+    <tr>
+      <td>Lidl GRILLMEISTER Grill Thermometer GTGT 2.4 A2 (BBQ-SHUNKANG)</td>
+      <td><code>3rzngbyy</code></td>
+      <td>Two probe temperatures and battery. An unplugged probe reads 0 °C.</td>
     </tr>
     <tr>
       <td><strong>Smart toilets</strong></td>
