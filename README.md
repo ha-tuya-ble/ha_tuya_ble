@@ -66,8 +66,8 @@ See a device marked Experimental you have? We could use real world testing feedb
   </thead>
   <tbody>
     <tr>
-      <td rowspan="8"><strong>Fingerbots</strong></td>
-      <td rowspan="8"><code>szjqr</code></td>
+      <td rowspan="9"><strong>Fingerbots</strong></td>
+      <td rowspan="9"><code>szjqr</code></td>
       <td>Fingerbot</td>
       <td><code>ltak7e1p</code>, <code>y6kttvd6</code>, <code>yrnk7mnn</code>, <code>nvr2rocq</code>, <code>bnt7wajf</code>, <code>rvdceqjh</code>, <code>5xhbk964</code></td>
       <td>Original device, first in category, powered by CR2 battery.</td>
@@ -106,6 +106,11 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Nedis SmartLife Finger Robot</td>
       <td><code>yn4x5fa7</code></td>
       <td>—</td>
+    </tr>
+    <tr>
+      <td>Finger Robot CBF02V2</td>
+      <td><code>bo25vaxy</code></td>
+      <td>Click and Switch modes, hold time, 0-30 position controls, battery and reported charge status. Invert switch status adjusts the on/off indication without moving the arm.</td>
     </tr>
     <tr>
       <td rowspan="6"><strong>Temperature and humidity sensors</strong></td>
@@ -154,8 +159,8 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>—</td>
     </tr>
     <tr>
-      <td rowspan="26"><strong>Smart Locks</strong></td>
-      <td rowspan="25"><code>ms</code>, <code>jtmspro</code></td>
+      <td rowspan="28"><strong>Smart Locks</strong></td>
+      <td rowspan="28"><code>ms</code>, <code>jtmspro</code></td>
       <td>Smart Lock</td>
       <td><code>ludzroix</code>, <code>isk2p555</code>, <code>gumrixyt</code>, <code>uamrw6h3</code>, <code>sidhzylo</code>, <code>mqc2hevy</code>, <code>7a4xvbtt</code></td>
       <td>—</td>
@@ -261,6 +266,11 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>—</td>
     </tr>
     <tr>
+      <td>Drawer Lock CTL20 SmartLock</td>
+      <td><code>tkbdvrzr</code></td>
+      <td>Unlock button via DP71; needs the <code>ble_unlock_check</code> value from the cloud (unlock once from the app, then reload credentials) or entered in the options</td>
+    </tr>
+    <tr>
       <td>Gainsborough Liberty BLE Lock (GGC01HA)</td>
       <td><code>yfqp0shy</code></td>
       <td>—</td>
@@ -281,12 +291,22 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>BLE unlock via DP71. Requires the FD50 device-info handshake.</td>
     </tr>
     <tr>
+      <td>Smart Lock C-014S</td>
+      <td><code>djrqe0q6</code></td>
+      <td>Experimental. BLE unlock via DP71, lock via DP46, state from DP47 (no separate unlock button; the lock entity covers it). FD50 device-info handshake enabled. Battery, alarm, unlock-method counters, auto-lock, volume, double verification and doorbell exposed.</td>
+    </tr>
+    <tr>
+      <td>8052F66 Smart Lock</td>
+      <td><code>dappsdq4</code></td>
+      <td>Experimental. Lock/unlock via DP33, momentary BLE open via DP71, battery, alarm, last-used user IDs, auto-lock delay, volume and double verification.</td>
+    </tr>
+    <tr>
       <td>Example Product Securosmart lock</td>
       <td><code>uyf1ewof</code></td>
       <td>—</td>
     </tr>
     <tr>
-      <td rowspan="2"><strong>Climate</strong></td>
+      <td rowspan="3"><strong>Climate</strong></td>
       <td><code>wk</code></td>
       <td>Thermostatic Radiator Valve</td>
       <td><code>drlajpqc</code>, <code>nhj2j7su</code>, <code>zmachryv</code></td>
@@ -297,6 +317,12 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Thermostatic Radiator Valve</td>
       <td><code>llflaywg</code></td>
       <td>—</td>
+    </tr>
+    <tr>
+      <td><code>qn</code></td>
+      <td>MaXpeedingRods Diesel (parking) Heater</td>
+      <td><code>vmdizama</code></td>
+      <td>Experimental. On/off (DP1) and set point (DP2) via climate; heat exchanger temperature (DP3, blank while off), mode (DP4), level (DP5, settable 1-3) and work state (DP11). The heater ignores level while in its thermostat mode.</td>
     </tr>
     <tr>
       <td><strong>Smart water bottle</strong></td>
@@ -337,6 +363,11 @@ See a device marked Experimental you have? We could use real world testing feedb
     <tr>
       <td>Tuya Smart Curtain Robot</td>
       <td><code>kcy0x4pi</code></td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>Curtain Robot (rechargeable)</td>
+      <td><code>cq7xquhj</code></td>
       <td>—</td>
     </tr>
     <tr>
@@ -407,8 +438,8 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Experimental</td>
     </tr>
     <tr>
-      <td rowspan="5"><strong>Lights</strong></td>
-      <td rowspan="5">Multiple (e.g. <code>dd</code>, <code>dj</code>)</td>
+      <td rowspan="6"><strong>Lights</strong></td>
+      <td rowspan="6">Multiple (e.g. <code>dd</code>, <code>dj</code>)</td>
       <td>Strip Lights / Magiacous RGB light bar</td>
       <td><code>nvfrtxlq</code></td>
       <td rowspan="4">Most BLE light products should be supported as the Light class tries to get device description from the cloud when they are added. But only Strip Lights (category_id 'dd') Magiacous RGB light bar (product_id 'nvfrtxlq') has been tested.<br><br>See note on Bluetooth Mesh light compatibility below.</td>
@@ -429,6 +460,11 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>LED BULB B509Z2</td>
       <td><code>bpqbwf8y</code></td>
       <td>Experimental</td>
+    </tr>
+    <tr>
+      <td>MiBoxer BS64 Stair Light Controller</td>
+      <td><code>c2twgywo</code></td>
+      <td>Experimental. The light switches the controller between On and Off mode (Auto, sensor triggered, reads as off) and sets brightness and colour temperature. Mode and auto effect selects, step time and light off delay numbers. Uses legacy key derivation even when a secKey is issued.</td>
     </tr>
     <tr>
       <td><strong>Wireless switches</strong></td>
@@ -467,6 +503,18 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Parkside Robot Mower PAMRC 250 A1 (BT) City</td>
       <td><code>9hdajpiw</code></td>
       <td>Lawn mower entity (start / pause / dock), command and schedule buttons, battery, activity, warning, error and work logs, schedule and zones, running time, rain delay, rain mode, hedgehog protection and blade stop. Experimental</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Cooking thermometers</strong></td>
+      <td rowspan="2"><code>swtz</code></td>
+      <td>Lidl GRILLMEISTER Bluetooth Cooking Thermometer</td>
+      <td><code>iv13iqhf</code></td>
+      <td>Two probe temperatures and battery. An unplugged probe reads 0 °C.</td>
+    </tr>
+    <tr>
+      <td>Lidl GRILLMEISTER Grill Thermometer GTGT 2.4 A2 (BBQ-SHUNKANG)</td>
+      <td><code>3rzngbyy</code></td>
+      <td>Two probe temperatures and battery. An unplugged probe reads 0 °C.</td>
     </tr>
   </tbody>
 </table>

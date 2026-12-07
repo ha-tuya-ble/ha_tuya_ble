@@ -22,7 +22,8 @@
             "invalid_local_key": "La chiave locale sembra non valida (almeno 6 caratteri)",
             "invalid_device_id": "L'ID dispositivo è obbligatorio",
             "invalid_product_id": "L'ID prodotto è obbligatorio",
-            "invalid_category": "La categoria è obbligatoria"
+            "invalid_category": "La categoria è obbligatoria",
+            "invalid_ble_unlock_check": "Codice di sblocco BLE non valido"
         },
         "flow_title": "{name}",
         "step": {
@@ -69,7 +70,8 @@
                     "device_id": "ID dispositivo",
                     "product_id": "ID prodotto (es. neq16kgd)",
                     "category": "Categoria (es. szjqr per Fingerbot)",
-                    "device_name": "Nome del dispositivo (opzionale)"
+                    "device_name": "Nome del dispositivo (opzionale)",
+                    "ble_unlock_check": "Codice di sblocco BLE (solo dappsdq4/tkbdvrzr, facoltativo)"
                 }
             }
         }
@@ -123,8 +125,8 @@
             }
         },
         "button": {
-            "silence_alarm": {
-                "name": "Silenzia allarme"
+            "invert_switch_status": {
+                "name": "Inverti stato interruttore"
             },
             "push": {
                 "name": "Premi"
@@ -164,6 +166,9 @@
             },
             "clear_zones": {
                 "name": "Cancella zone"
+            },
+            "silence_alarm": {
+                "name": "Silenzia allarme"
             }
         },
         "event": {
@@ -177,6 +182,9 @@
             }
         },
         "number": {
+            "auto_lock_time": {
+                "name": "Ritardo blocco automatico"
+            },
             "ble_unlock_check": {
                 "name": "Sblocca"
             },
@@ -231,6 +239,12 @@
             "rain_delay_time": {
                 "name": "Durata del ritardo per pioggia"
             },
+            "step_time": {
+                "name": "Tempo per gradino"
+            },
+            "off_delay": {
+                "name": "Ritardo di spegnimento"
+            },
             "probe_1_target_temperature": {
                 "name": "Temperatura obiettivo della sonda 1"
             },
@@ -270,7 +284,20 @@
         },
         "select": {
             "beep_volume": {
-                "name": "Volume serratura"
+                "name": "Volume serratura",
+                "state": {
+                    "mute": "Muto",
+                    "low": "Basso",
+                    "normal": "Normale",
+                    "high": "Alto"
+                }
+            },
+            "unlock_switch": {
+                "name": "Doppia verifica",
+                "state": {
+                    "single_unlock": "Sblocco singolo",
+                    "combination": "Combinazione"
+                }
             },
             "language": {
                 "name": "Lingua serratura"
@@ -278,6 +305,7 @@
             "fingerbot_mode": {
                 "name": "Modalità",
                 "state": {
+                    "click": "Clic",
                     "program": "Programma",
                     "push": "Premi",
                     "switch": "Interruttore"
@@ -380,6 +408,40 @@
                     "spot": "Localizzato",
                     "goto_charge": "Ritorna alla base"
                 }
+            },
+            "stair_mode": {
+                "name": "Modalità",
+                "state": {
+                    "auto": "Automatico",
+                    "on": "Acceso",
+                    "off": "Spento"
+                }
+            },
+            "auto_effect": {
+                "name": "Effetto automatico",
+                "state": {
+                    "full": "Completo",
+                    "gradual": "Graduale",
+                    "following": "Inseguimento",
+                    "flowing": "Scorrevole"
+                }
+            },
+            "heater_mode": {
+                "name": "Modalità riscaldatore",
+                "state": {
+                    "smart": "Smart",
+                    "auto": "Auto"
+                }
+            },
+            "heater_level": {
+                "name": "Livello riscaldatore",
+                "state": {
+                    "1": "1",
+                    "2": "2",
+                    "3": "3",
+                    "4": "4",
+                    "5": "5"
+                }
             }
         },
         "sensor": {
@@ -388,8 +450,19 @@
                 "state": {
                     "wrong_finger": "Impronta errata",
                     "wrong_password": "Password errata",
+                    "wrong_card": "Tessera errata",
+                    "wrong_face": "Volto errato",
+                    "tongue_bad": "Catenaccio bloccato",
+                    "too_hot": "Temperatura elevata",
+                    "unclosed_time": "Porta rimasta aperta",
+                    "tongue_not_out": "Catenaccio non esteso",
+                    "pry": "Manomissione",
+                    "key_in": "Chiave inserita",
                     "low_battery": "Batteria scarica",
-                    "power_off": "Spento"
+                    "power_off": "Spento",
+                    "shock": "Vibrazione",
+                    "defense": "Allarme armato",
+                    "wrong_unlock": "Sblocco errato"
                 }
             },
             "power_off": {
@@ -401,6 +474,8 @@
             "battery_charging": {
                 "name": "Ricarica batteria",
                 "state": {
+                    "none": "Non in carica",
+                    "charge_done": "Carica",
                     "charged": "Carica",
                     "charging": "In carica",
                     "not_charging": "Non in carica"
@@ -533,6 +608,15 @@
             "unlock_fingerprint": {
                 "name": "Ultima impronta digitale utilizzata"
             },
+            "unlock_temporary": {
+                "name": "Ultima password temporanea utilizzata"
+            },
+            "unlock_voice_remote": {
+                "name": "Ultimo comando vocale remoto utilizzato"
+            },
+            "unlock_phone_remote": {
+                "name": "Ultimo telefono remoto utilizzato"
+            },
             "unlock_card": {
                 "name": "Ultima tessera utilizzata"
             },
@@ -630,21 +714,36 @@
                 "name": "Zone"
             },
             "probe_1_temperature": {
-                "name": "Temperatura della sonda 1"
+                "name": "Temperatura sonda 1"
             },
             "probe_2_temperature": {
+                "name": "Temperatura sonda 2"
+            },
+            "heat_exchanger_temperature": {
+                "name": "Temperatura dello scambiatore"
+            },
+            "heater_work_state": {
+                "name": "Stato del riscaldatore",
+                "state": {
+                    "heating": "Riscaldamento"
+                }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "Temperatura della sonda 1"
+            },
+            "bth08_probe_2_temperature": {
                 "name": "Temperatura della sonda 2"
             },
-            "probe_3_temperature": {
+            "bth08_probe_3_temperature": {
                 "name": "Temperatura della sonda 3"
             },
-            "probe_4_temperature": {
+            "bth08_probe_4_temperature": {
                 "name": "Temperatura della sonda 4"
             },
-            "probe_5_temperature": {
+            "bth08_probe_5_temperature": {
                 "name": "Temperatura della sonda 5"
             },
-            "probe_6_temperature": {
+            "bth08_probe_6_temperature": {
                 "name": "Temperatura della sonda 6"
             }
         },
@@ -771,7 +870,8 @@
             "invalid_local_key": "La chiave locale sembra non valida (almeno 6 caratteri)",
             "invalid_device_id": "L'ID dispositivo è obbligatorio",
             "invalid_product_id": "L'ID prodotto è obbligatorio",
-            "invalid_category": "La categoria è obbligatoria"
+            "invalid_category": "La categoria è obbligatoria",
+            "invalid_ble_unlock_check": "Codice di sblocco BLE non valido"
         },
         "step": {
             "login": {
@@ -809,7 +909,8 @@
                     "device_id": "ID dispositivo",
                     "product_id": "ID prodotto (es. neq16kgd)",
                     "category": "Categoria (es. szjqr per Fingerbot)",
-                    "device_name": "Nome del dispositivo (opzionale)"
+                    "device_name": "Nome del dispositivo (opzionale)",
+                    "ble_unlock_check": "Codice di sblocco BLE (solo dappsdq4/tkbdvrzr, facoltativo)"
                 }
             },
             "settings": {

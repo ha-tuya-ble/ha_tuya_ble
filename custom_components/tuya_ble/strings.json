@@ -22,7 +22,8 @@
             "invalid_local_key": "Local key looks invalid (at least 6 characters)",
             "invalid_device_id": "Device ID is required",
             "invalid_product_id": "Product ID is required",
-            "invalid_category": "Category is required"
+            "invalid_category": "Category is required",
+            "invalid_ble_unlock_check": "Invalid BLE unlock check"
         },
         "flow_title": "{name}",
         "step": {
@@ -69,7 +70,8 @@
                     "device_id": "Device ID",
                     "product_id": "Product ID (e.g. neq16kgd)",
                     "category": "Category (e.g. szjqr for Fingerbots)",
-                    "device_name": "Device name (optional)"
+                    "device_name": "Device name (optional)",
+                    "ble_unlock_check": "BLE unlock check (optional)"
                 }
             }
         }
@@ -123,8 +125,8 @@
             }
         },
         "button": {
-            "silence_alarm": {
-                "name": "Silence alarm"
+            "invert_switch_status": {
+                "name": "Invert switch status"
             },
             "push": {
                 "name": "Push"
@@ -164,6 +166,9 @@
             },
             "clear_zones": {
                 "name": "Clear zones"
+            },
+            "silence_alarm": {
+                "name": "Silence alarm"
             }
         },
         "event": {
@@ -177,6 +182,9 @@
             }
         },
         "number": {
+            "auto_lock_time": {
+                "name": "Auto lock delay"
+            },
             "ble_unlock_check": {
                 "name": "Unlock"
             },
@@ -231,6 +239,12 @@
             "rain_delay_time": {
                 "name": "Rain delay time"
             },
+            "step_time": {
+                "name": "Step time"
+            },
+            "off_delay": {
+                "name": "Light off delay"
+            },
             "probe_1_target_temperature": {
                 "name": "Probe 1 target temperature"
             },
@@ -270,7 +284,20 @@
         },
         "select": {
             "beep_volume": {
-                "name": "Lock Volume"
+                "name": "Lock Volume",
+                "state": {
+                    "mute": "Mute",
+                    "low": "Low",
+                    "normal": "Normal",
+                    "high": "High"
+                }
+            },
+            "unlock_switch": {
+                "name": "Double verification",
+                "state": {
+                    "single_unlock": "Single unlock",
+                    "combination": "Combination"
+                }
             },
             "language": {
                 "name": "Lock Language"
@@ -278,6 +305,7 @@
             "fingerbot_mode": {
                 "name": "Mode",
                 "state": {
+                    "click": "Click",
                     "program": "Program",
                     "push": "Push",
                     "switch": "Switch"
@@ -380,6 +408,40 @@
                     "spot": "Spot",
                     "goto_charge": "Return to dock"
                 }
+            },
+            "stair_mode": {
+                "name": "Mode",
+                "state": {
+                    "auto": "Auto",
+                    "on": "On",
+                    "off": "Off"
+                }
+            },
+            "auto_effect": {
+                "name": "Auto effect",
+                "state": {
+                    "full": "Full",
+                    "gradual": "Gradual",
+                    "following": "Following",
+                    "flowing": "Flowing"
+                }
+            },
+            "heater_mode": {
+                "name": "Heater mode",
+                "state": {
+                    "smart": "Smart",
+                    "auto": "Auto"
+                }
+            },
+            "heater_level": {
+                "name": "Heater level",
+                "state": {
+                    "1": "1",
+                    "2": "2",
+                    "3": "3",
+                    "4": "4",
+                    "5": "5"
+                }
             }
         },
         "sensor": {
@@ -388,8 +450,19 @@
                 "state": {
                     "wrong_finger": "Wrong Fingerprint",
                     "wrong_password": "Wrong Password",
+                    "wrong_card": "Wrong card",
+                    "wrong_face": "Wrong face",
+                    "tongue_bad": "Bolt jammed",
+                    "too_hot": "High temperature",
+                    "unclosed_time": "Door left open",
+                    "tongue_not_out": "Bolt not extended",
+                    "pry": "Tamper",
+                    "key_in": "Key inserted",
                     "low_battery": "Low Battery",
-                    "power_off": "Power off"
+                    "power_off": "Power off",
+                    "shock": "Vibration",
+                    "defense": "Armed alarm",
+                    "wrong_unlock": "Wrong unlock"
                 }
             },
             "power_off": {
@@ -401,6 +474,8 @@
             "battery_charging": {
                 "name": "Battery charging",
                 "state": {
+                    "none": "Not charging",
+                    "charge_done": "Charged",
                     "charged": "Charged",
                     "charging": "Charging",
                     "not_charging": "Not charging"
@@ -525,6 +600,12 @@
             "unlock_fingerprint": {
                 "name": "Last used Fingerprint"
             },
+            "unlock_temporary": {
+                "name": "Last used temporary password"
+            },
+            "unlock_voice_remote": {
+                "name": "Last used remote voice"
+            },
             "unlock_card": {
                 "name": "Last used Card"
             },
@@ -612,26 +693,41 @@
             "schedule": {
                 "name": "Schedule"
             },
-            "probe_1_temperature": {
-                "name": "Probe 1"
-            },
-            "probe_2_temperature": {
-                "name": "Probe 2"
-            },
-            "probe_3_temperature": {
-                "name": "Probe 3"
-            },
-            "probe_4_temperature": {
-                "name": "Probe 4"
-            },
-            "probe_5_temperature": {
-                "name": "Probe 5"
-            },
-            "probe_6_temperature": {
-                "name": "Probe 6"
-            },
             "zones": {
                 "name": "Zones"
+            },
+            "probe_1_temperature": {
+                "name": "Probe 1 temperature"
+            },
+            "probe_2_temperature": {
+                "name": "Probe 2 temperature"
+            },
+            "heat_exchanger_temperature": {
+                "name": "Heat exchanger temperature"
+            },
+            "heater_work_state": {
+                "name": "Heater work state",
+                "state": {
+                    "heating": "Heating"
+                }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "Probe 1"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "Probe 2"
+            },
+            "bth08_probe_3_temperature": {
+                "name": "Probe 3"
+            },
+            "bth08_probe_4_temperature": {
+                "name": "Probe 4"
+            },
+            "bth08_probe_5_temperature": {
+                "name": "Probe 5"
+            },
+            "bth08_probe_6_temperature": {
+                "name": "Probe 6"
             }
         },
         "switch": {
@@ -757,7 +853,8 @@
             "invalid_local_key": "Local key looks invalid (at least 6 characters)",
             "invalid_device_id": "Device ID is required",
             "invalid_product_id": "Product ID is required",
-            "invalid_category": "Category is required"
+            "invalid_category": "Category is required",
+            "invalid_ble_unlock_check": "Invalid BLE unlock check"
         },
         "step": {
             "login": {
@@ -795,7 +892,8 @@
                     "device_id": "Device ID",
                     "product_id": "Product ID (e.g. neq16kgd)",
                     "category": "Category (e.g. szjqr for Fingerbots)",
-                    "device_name": "Device name (optional)"
+                    "device_name": "Device name (optional)",
+                    "ble_unlock_check": "BLE unlock check (optional)"
                 }
             },
             "settings": {

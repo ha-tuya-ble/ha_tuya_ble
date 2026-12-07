@@ -537,6 +537,9 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                 ],
                 TuyaBLEProductInfo(name="Drawer Lock CTL20H", lock=1),
             ),
+            # CTL20 SmartLock: CTL20H datapoints, but no manual_lock or
+            # lock_motor_state, so it gets a DP71 unlock button, not a lock.
+            "tkbdvrzr": TuyaBLEProductInfo(name="Drawer Lock CTL20"),
             "hc7n0urm": TuyaBLEProductInfo(  # device product_id
                 name="A1 Ultra-JM",
             ),
@@ -550,6 +553,8 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             "hs21i377": TuyaBLEProductInfo(name="Smart Cylinder Lock"),
             "kholoaew": TuyaBLEProductInfo(name="Smart Lock"),
             "2hmqh0ty": TuyaBLEProductInfo(name="EL605A Knob Lock", lock=1),
+            "djrqe0q6": TuyaBLEProductInfo(name="Smart Lock C-014S", lock=1),
+            "dappsdq4": TuyaBLEProductInfo(name="8052F66 Smart Lock", lock=1),
             "pyawczjj": TuyaBLEProductInfo(name="CS-9 Smart Fingerprint Lock", lock=1),
             "yfqp0shy": TuyaBLEProductInfo(
                 name="Gainsborough Liberty BLE Lock (GGC01HA)", lock=1
@@ -563,6 +568,20 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
     ),
     "szjqr": TuyaBLECategoryInfo(
         products={
+            **dict.fromkeys(
+                ["bo25vaxy"],  # CBF02V2 Finger Robot
+                TuyaBLEProductInfo(
+                    name="Finger Robot CBF02V2",
+                    fingerbot=TuyaBLEFingerbotInfo(
+                        switch=1,
+                        mode=2,
+                        up_position=4,
+                        down_position=5,
+                        hold_time=3,
+                        reverse_positions=0,
+                    ),
+                ),
+            ),
             "3yqdo5yt": TuyaBLEProductInfo(  # device product_id
                 name="CUBETOUCH 1s",
                 fingerbot=TuyaBLEFingerbotInfo(
@@ -685,6 +704,22 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                 TuyaBLEProductInfo(
                     name="Thermostatic Radiator Valve",
                 ),
+            ),
+        },
+    ),
+    "qn": TuyaBLECategoryInfo(
+        products={
+            # Parking diesel heater
+            # - 1  switch            (bool)
+            # - 2  temp_set          (value, 0-40 C)
+            # - 3  temp_current      (value, -20-300 C) heat exchanger, not room
+            # - 4  mode              (enum: smart, auto)
+            # - 5  level             (enum: 1-5, cloud allows setting 1-3)
+            # - 11 work_state        (enum: heating)
+            # - 13 temp_unit_convert (enum: c, f)
+            "vmdizama": TuyaBLEProductInfo(
+                name="Diesel Heater",
+                manufacturer="MaXpeedingRods",
             ),
         },
     ),
@@ -819,6 +854,10 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             "bpqbwf8y": TuyaBLEProductInfo(
                 name="LED BULB B509Z2",
             ),
+            "c2twgywo": TuyaBLEProductInfo(
+                name="BS64 Stair Light Controller",
+                manufacturer="MiBoxer",
+            ),
         },
     ),
     "cl": TuyaBLECategoryInfo(
@@ -828,6 +867,7 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                 TuyaBLEProductInfo(name="Blind Controller"),
             ),
             "kcy0x4pi": TuyaBLEProductInfo(name="Curtain Controller"),
+            "cq7xquhj": TuyaBLEProductInfo(name="Curtain Robot"),
             "dy4dh1q0": TuyaBLEProductInfo(name="AOK AM24 Venetian Blinds Motor"),
             "v3fzfd2y": TuyaBLEProductInfo(name="AOK AM25 Roller Blinds Motor"),
         }
@@ -871,6 +911,12 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
         products={
             "o3nnpkat": TuyaBLEProductInfo(
                 name="BTH08 Smart Meat Thermometer",
+            ),
+            "iv13iqhf": TuyaBLEProductInfo(  # device product_id
+                name="GRILLMEISTER Bluetooth Cooking Thermometer",
+            ),
+            "3rzngbyy": TuyaBLEProductInfo(  # GTGT 2.4 A2 / BBQ-SHUNKANG
+                name="GRILLMEISTER Grill Thermometer",
             ),
         },
     ),

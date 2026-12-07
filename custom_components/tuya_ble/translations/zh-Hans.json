@@ -22,7 +22,8 @@
             "invalid_local_key": "Local key 格式无效（至少 6 个字符）",
             "invalid_device_id": "需要提供 Device ID",
             "invalid_product_id": "需要提供 Product ID",
-            "invalid_category": "需要提供品类"
+            "invalid_category": "需要提供品类",
+            "invalid_ble_unlock_check": "BLE 解锁校验码无效"
         },
         "flow_title": "{name}",
         "step": {
@@ -69,7 +70,8 @@
                     "device_id": "Device ID",
                     "product_id": "Product ID（例如 neq16kgd）",
                     "category": "品类（例如 Fingerbot 为 szjqr）",
-                    "device_name": "设备名称（可选）"
+                    "device_name": "设备名称（可选）",
+                    "ble_unlock_check": "BLE 解锁校验码（仅限 dappsdq4/tkbdvrzr，可选）"
                 }
             }
         }
@@ -123,8 +125,8 @@
             }
         },
         "button": {
-            "silence_alarm": {
-                "name": "消除警报"
+            "invert_switch_status": {
+                "name": "反转开关状态"
             },
             "push": {
                 "name": "按下"
@@ -164,6 +166,9 @@
             },
             "clear_zones": {
                 "name": "清除分区"
+            },
+            "silence_alarm": {
+                "name": "消除警报"
             }
         },
         "event": {
@@ -177,6 +182,9 @@
             }
         },
         "number": {
+            "auto_lock_time": {
+                "name": "自动上锁延迟"
+            },
             "ble_unlock_check": {
                 "name": "解锁"
             },
@@ -231,6 +239,12 @@
             "rain_delay_time": {
                 "name": "雨天延迟时长"
             },
+            "step_time": {
+                "name": "每级时间"
+            },
+            "off_delay": {
+                "name": "延时关灯"
+            },
             "probe_1_target_temperature": {
                 "name": "探针 1 目标温度"
             },
@@ -270,7 +284,20 @@
         },
         "select": {
             "beep_volume": {
-                "name": "锁音量"
+                "name": "锁音量",
+                "state": {
+                    "mute": "静音",
+                    "low": "低",
+                    "normal": "正常",
+                    "high": "高"
+                }
+            },
+            "unlock_switch": {
+                "name": "双重验证",
+                "state": {
+                    "single_unlock": "单人开锁",
+                    "combination": "组合开锁"
+                }
             },
             "language": {
                 "name": "锁语言"
@@ -278,6 +305,7 @@
             "fingerbot_mode": {
                 "name": "模式",
                 "state": {
+                    "click": "点击",
                     "program": "程序",
                     "push": "按下",
                     "switch": "开关"
@@ -380,6 +408,40 @@
                     "spot": "定点",
                     "goto_charge": "返回充电站"
                 }
+            },
+            "stair_mode": {
+                "name": "模式",
+                "state": {
+                    "auto": "自动",
+                    "on": "开",
+                    "off": "关"
+                }
+            },
+            "auto_effect": {
+                "name": "自动效果",
+                "state": {
+                    "full": "全亮",
+                    "gradual": "渐亮",
+                    "following": "跟随",
+                    "flowing": "流水"
+                }
+            },
+            "heater_mode": {
+                "name": "加热器模式",
+                "state": {
+                    "smart": "智能",
+                    "auto": "自动"
+                }
+            },
+            "heater_level": {
+                "name": "加热器档位",
+                "state": {
+                    "1": "1",
+                    "2": "2",
+                    "3": "3",
+                    "4": "4",
+                    "5": "5"
+                }
             }
         },
         "sensor": {
@@ -388,8 +450,19 @@
                 "state": {
                     "wrong_finger": "指纹错误",
                     "wrong_password": "密码错误",
+                    "wrong_card": "刷卡错误",
+                    "wrong_face": "人脸错误",
+                    "tongue_bad": "锁舌卡住",
+                    "too_hot": "高温报警",
+                    "unclosed_time": "门未关好",
+                    "tongue_not_out": "锁舌未伸出",
+                    "pry": "防撬报警",
+                    "key_in": "钥匙插入",
                     "low_battery": "低电量",
-                    "power_off": "关机"
+                    "power_off": "关机",
+                    "shock": "震动报警",
+                    "defense": "布防报警",
+                    "wrong_unlock": "试错报警"
                 }
             },
             "power_off": {
@@ -401,6 +474,8 @@
             "battery_charging": {
                 "name": "电池充电",
                 "state": {
+                    "none": "未充电",
+                    "charge_done": "已充满",
                     "charged": "已充满",
                     "charging": "正在充电",
                     "not_charging": "未充电"
@@ -533,6 +608,15 @@
             "unlock_fingerprint": {
                 "name": "上次使用的指纹"
             },
+            "unlock_temporary": {
+                "name": "上次使用的临时密码开锁"
+            },
+            "unlock_voice_remote": {
+                "name": "上次使用的远程语音开锁"
+            },
+            "unlock_phone_remote": {
+                "name": "上次使用的远程手机开锁"
+            },
             "unlock_card": {
                 "name": "上次使用的卡片"
             },
@@ -635,16 +719,31 @@
             "probe_2_temperature": {
                 "name": "探针 2 温度"
             },
-            "probe_3_temperature": {
+            "heat_exchanger_temperature": {
+                "name": "热交换器温度"
+            },
+            "heater_work_state": {
+                "name": "加热器工作状态",
+                "state": {
+                    "heating": "加热中"
+                }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "探针 1 温度"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "探针 2 温度"
+            },
+            "bth08_probe_3_temperature": {
                 "name": "探针 3 温度"
             },
-            "probe_4_temperature": {
+            "bth08_probe_4_temperature": {
                 "name": "探针 4 温度"
             },
-            "probe_5_temperature": {
+            "bth08_probe_5_temperature": {
                 "name": "探针 5 温度"
             },
-            "probe_6_temperature": {
+            "bth08_probe_6_temperature": {
                 "name": "探针 6 温度"
             }
         },
@@ -771,7 +870,8 @@
             "invalid_local_key": "Local key 格式无效（至少 6 个字符）",
             "invalid_device_id": "需要提供 Device ID",
             "invalid_product_id": "需要提供 Product ID",
-            "invalid_category": "需要提供品类"
+            "invalid_category": "需要提供品类",
+            "invalid_ble_unlock_check": "BLE 解锁校验码无效"
         },
         "step": {
             "login": {
@@ -809,7 +909,8 @@
                     "device_id": "Device ID",
                     "product_id": "Product ID（例如 neq16kgd）",
                     "category": "品类（例如 Fingerbot 为 szjqr）",
-                    "device_name": "设备名称（可选）"
+                    "device_name": "设备名称（可选）",
+                    "ble_unlock_check": "BLE 解锁校验码（仅限 dappsdq4/tkbdvrzr，可选）"
                 }
             },
             "settings": {

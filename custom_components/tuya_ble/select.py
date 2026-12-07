@@ -14,6 +14,7 @@ from homeassistant.components.select import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTemperature, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -38,6 +39,8 @@ class TuyaBLESelectMapping:
     description: SelectEntityDescription
     force_add: bool = True
     dp_type: TuyaBLEDataPointType | None = None
+    # When set, only these options can be written; the rest are display-only.
+    settable_options: list[str] | None = None
 
 
 @dataclass
@@ -121,6 +124,54 @@ class TuyaBLETemperatureUnitMapping(TuyaBLESelectMapping):
 
 
 mapping: dict[str, TuyaBLECategorySelectMapping] = {
+    "qn": TuyaBLECategorySelectMapping(
+        products={
+            "vmdizama": [  # Parking diesel heater
+                TuyaBLESelectMapping(
+                    dp_id=4,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="heater_mode",
+                        icon="mdi:fire-circle",
+                        options=["smart", "auto"],
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=5,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="heater_level",
+                        icon="mdi:speedometer",
+                        options=["1", "2", "3", "4", "5"],
+                    ),
+                    settable_options=["1", "2", "3"],
+                ),
+            ],
+        },
+    ),
+    "dj": TuyaBLECategorySelectMapping(
+        products={
+            "c2twgywo": [  # MiBoxer BS64 stair controller
+                TuyaBLESelectMapping(
+                    dp_id=114,
+                    description=SelectEntityDescription(
+                        key="stair_mode",
+                        icon="mdi:stairs",
+                        options=["auto", "on", "off"],
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=104,
+                    description=SelectEntityDescription(
+                        key="auto_effect",
+                        icon="mdi:stairs-up",
+                        options=["full", "gradual", "following", "flowing"],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+            ],
+        },
+    ),
     "sfkzq": TuyaBLECategorySelectMapping(
         products={
             "ojrvmfkk": [
@@ -489,6 +540,58 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
     ),
     "jtmspro": TuyaBLECategorySelectMapping(
         products={
+            "djrqe0q6": [  # Smart Lock C-014S
+                TuyaBLESelectMapping(
+                    dp_id=31,
+                    description=SelectEntityDescription(
+                        key="beep_volume",
+                        icon="mdi:volume-high",
+                        options=[
+                            "mute",
+                            "low",
+                            "normal",
+                            "high",
+                        ],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=34,
+                    description=SelectEntityDescription(
+                        key="unlock_switch",
+                        icon="mdi:shield-lock-outline",
+                        options=[
+                            "single_unlock",
+                            "combination",
+                        ],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                ),
+            ],
+            "dappsdq4": [  # 8052F66 Smart Lock
+                TuyaBLESelectMapping(
+                    dp_id=31,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="beep_volume",
+                        icon="mdi:volume-high",
+                        options=["mute", "low", "normal", "high"],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=34,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="unlock_switch",
+                        icon="mdi:shield-lock-outline",
+                        options=["single_unlock", "combination"],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+            ],
             "hc7n0urm": [  # A1 Ultra-JM
                 TuyaBLESelectMapping(
                     dp_id=31,
@@ -645,6 +748,20 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
     ),
     "szjqr": TuyaBLECategorySelectMapping(
         products={
+            **dict.fromkeys(
+                ["bo25vaxy"],  # CBF02V2 Finger Robot
+                [
+                    TuyaBLESelectMapping(
+                        dp_id=2,
+                        description=SelectEntityDescription(
+                            key="fingerbot_mode",
+                            entity_category=EntityCategory.CONFIG,
+                            # BLE enum 1 is named long_press in the Thing Model.
+                            options=["click", "switch"],
+                        ),
+                    ),
+                ],
+            ),
             **dict.fromkeys(
                 ["3yqdo5yt", "xhf790if", "yn4x5fa7"],  # CubeTouch 1s and II
                 [
@@ -896,6 +1013,14 @@ class TuyaBLESelect(TuyaBLEEntity, SelectEntity):
 
     def select_option(self, value: str) -> None:
         """Change the selected option."""
+        if (
+            self._mapping.settable_options is not None
+            and value not in self._mapping.settable_options
+        ):
+            raise HomeAssistantError(
+                f"{value} can't be set on this device; "
+                f"choose one of {', '.join(self._mapping.settable_options)}"
+            )
         if value in self._attr_options:
             if self._mapping.dp_type == TuyaBLEDataPointType.DT_STRING:
                 datapoint = self._device.datapoints.get_or_create(
