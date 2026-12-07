@@ -106,9 +106,13 @@ LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
         "vllfabvs",
         "z5ztlw3k",
         "tkbdvrzr",
+        "axcgw2ox",  # smart toilet seat (category mt), silent with the v2 login key
         "dy4dh1q0",
     }
 )
+
+# Products whose DP 71 carries a secret (unlock check value): never log its value.
+SENSITIVE_DP71_PRODUCT_IDS = frozenset({"dappsdq4", "y2yaegze"})
 
 
 # @dataclass

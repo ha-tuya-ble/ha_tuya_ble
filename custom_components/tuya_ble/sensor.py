@@ -2718,6 +2718,29 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
             ),
         },
     ),
+    "mt": TuyaBLECategorySensorMapping(
+        products={},
+        mapping=[  # Smart toilet / bidet seat
+            TuyaBLESensorMapping(
+                dp_id=25,
+                description=SensorEntityDescription(
+                    key="seat_temperature",
+                    device_class=SensorDeviceClass.TEMPERATURE,
+                    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                    state_class=SensorStateClass.MEASUREMENT,
+                ),
+            ),
+            TuyaBLESensorMapping(
+                dp_id=17,
+                description=SensorEntityDescription(
+                    key="water_temperature",
+                    device_class=SensorDeviceClass.TEMPERATURE,
+                    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                    state_class=SensorStateClass.MEASUREMENT,
+                ),
+            ),
+        ],
+    ),
 }
 
 
