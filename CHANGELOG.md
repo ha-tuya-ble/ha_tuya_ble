@@ -6,6 +6,50 @@ The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
 
+## [0.13.0](https://github.com/ha-tuya-ble/ha_tuya_ble/compare/0.12.5...0.13.0) (2026-12-08)
+
+
+### Devices
+
+* **device:** add dappsdq4 smart lock support ([fa92e35](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/fa92e35d8e51bb9f83978a8e6098ae9efc86fc1f))
+* **device:** add Grillmeister GTGT 2.4 A2 thermometer (swtz / 3rzngbyy) ([0d32526](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/0d3252681611e8e18279e11dbf3dae85e538ad32))
+* **device:** add Grillmeister GTGT 2.4 A2 thermometer (swtz / 3rzngbyy) ([9d32ce8](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/9d32ce8dbc0f566ceaeecee252784fd319c67aa4))
+* **device:** add MaXpeedingRods diesel parking heater (qn / vmdizama) ([b214287](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/b21428788aad05d6fb0c4ecc6e950c3edc9bebf9))
+* **device:** add MiBoxer BS64 stair light controller (c2twgywo) ([94aed0e](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/94aed0eb527582c59e91c18eef6bad539c222a2f))
+* **device:** use legacy key derivation for PARKSIDE Smart battery 4Ah (vllfabvs, z5ztlw3k) ([728623e](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/728623e0dba3d6e29e2a92e6a1c1e7fdb70d912a))
+* **device:** use legacy key derivation for PARKSIDE Smart battery 4Ah (vllfabvs, z5ztlw3k) ([0c23f80](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/0c23f8045d277d5f08da21623da81106d969c608))
+
+
+### Bug Fixes
+
+* add CTL20 SmartLock (tkbdvrzr) ([c36129b](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/c36129bd7a0710d923febd0557079f83e6bf45e9))
+* add CTL20 SmartLock (tkbdvrzr) ([c3032c1](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/c3032c17201506b612e387a4868f8a11fc34c2a6))
+* add Curtain Robot (cq7xquhj) ([99d8b1b](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/99d8b1bdd377e1f4bc447cb2a75e6692ff2d135e))
+* add Curtain Robot (cq7xquhj) ([5b0a704](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/5b0a7043dde3c0be65fa0b744dfde5a9db0d7331))
+* add MaXpeedingRods diesel parking heater (qn / vmdizama) ([e0ebe8c](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/e0ebe8cce915f9ffecd59045f0b37d47edfeca0f))
+* add MiBoxer BS64 mode, auto effect and timing entities (c2twgywo) ([ca7ff52](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/ca7ff52adb2ade2c4498e7a7d17a038fd781fe21))
+* add MiBoxer BS64 stair light (c2twgywo) ([3c45db8](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/3c45db8ab017328453ae6991673f55224bda27dd))
+* add smart toilet (mt) category: power, night light, seat and water temperature ([44752e9](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/44752e94e7ef5f8cb628396680836087bfbdf9a8))
+* add smart toilet (mt) support and fix SENSITIVE_DP71_PRODUCT_IDS NameError ([e6ee546](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/e6ee5461410152fea3ae6b93d9274828e0dceb6f))
+* connect and unlock Drawer Lock CTL20H (y2yaegze) ([20eab79](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/20eab796a63ecfdb0016821b3cea10c1c7d0f842))
+* connect and unlock Drawer Lock CTL20H (y2yaegze) ([7cc0d79](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/7cc0d7939db3db617e8473e769a1b13bdffbbeca))
+* define SENSITIVE_DP71_PRODUCT_IDS where datapoints are parsed ([07aa2c7](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/07aa2c7f1e211a0f7c045f2213ee44adac1afaed))
+* label the smart toilet seat heat levels as off/low/medium/high ([9f29b2f](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/9f29b2f5691fcba9dcf50c58caafbd05290b18b2))
+* **sensor:** report unplugged grill thermometer probes as 0 ([b624bba](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/b624bba8ffdae16f0bab35d9a4386b82ea0fe71f))
+* Update CHANGELOG for version 0.12.5 ([5ae2584](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/5ae2584d5d5ed7f89943232d71df05bf3f2f8bcf))
+* Update CHANGELOG for version 0.12.5 ([5643b11](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/5643b1163e7ecce1cf0b4aaf6dc460b56d1fc97a))
+* use kelvin bounds for light colour temperature ([b7b2728](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/b7b2728ac34dd669abd0b403fef905b1f5ae6178))
+* use legacy key derivation for dy4dh1q0 (A-OK AM24 blind motor) ([27352ee](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/27352eec42dcfa717e4ee6abbf4a50be05c193ac))
+* use legacy key derivation for dy4dh1q0 (A-OK AM24 blind motor) ([7fede08](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/7fede085bac457bbd1f3b171eb09886265b08965))
+* use legacy key derivation for MiBoxer BS64 (c2twgywo) ([5c7d1c2](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/5c7d1c2dfcb2aa2de664fae976d4fe31109ad85b))
+* use legacy key derivation for smart toilet axcgw2ox ([dbe9f22](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/dbe9f22d1b7abd2027b2c6c99fd71495083d068d))
+
+
+### Features
+
+* **device:** add A-OK AM25A roller blind motor (cl / dmpnppa5) ([f14cf8c](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/f14cf8c158495032c2ff082e6f3330cd184d2e65))
+* **device:** add A-OK AM25A roller blind motor (cl / dmpnppa5) ([14bfb61](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/14bfb61a968569c8d4a1b15f206332fde19e3c5b))
+
 ## [0.12.5](https://github.com/ha-tuya-ble/ha_tuya_ble/compare/0.12.4...0.12.5) (2026-10-13)
 
 
