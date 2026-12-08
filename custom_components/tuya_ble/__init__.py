@@ -168,6 +168,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     await device.initialize()
     product_info = get_device_product_info(device)
+    if product_info is not None:
+        device.refresh_on_reconnect = product_info.refresh_on_reconnect
     if not device_seen.is_set() and product_info is None:
         # Without a known product, there are no saved mappings to load. Use
         # upstream's discovery watcher to retry setup when the device returns.

@@ -84,6 +84,7 @@ async def test_saved_device_loads_and_connects_when_seen(
             assert data.device.category == "swtz"
             assert data.device.product_id == "o3nnpkat"
             assert data.product.name == "BTH08 Smart Meat Thermometer"
+            assert data.device.refresh_on_reconnect is True
             forward.assert_awaited_once()
 
             if discovery in ("off", "lookup_error"):

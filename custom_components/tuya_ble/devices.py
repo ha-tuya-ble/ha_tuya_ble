@@ -97,6 +97,7 @@ class TuyaBLEProductInfo:
     fingerbot: TuyaBLEFingerbotInfo | None = None
     watervalve: TuyaBLEWaterValveInfo | None = None
     lock: int | None = None
+    refresh_on_reconnect: bool = False
 
 
 class TuyaBLEEntity(CoordinatorEntity):
@@ -918,6 +919,7 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
         products={
             "o3nnpkat": TuyaBLEProductInfo(
                 name="BTH08 Smart Meat Thermometer",
+                refresh_on_reconnect=True,
             ),
             "iv13iqhf": TuyaBLEProductInfo(  # device product_id
                 name="GRILLMEISTER Bluetooth Cooking Thermometer",

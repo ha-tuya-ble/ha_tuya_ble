@@ -120,30 +120,32 @@ async def test_reconnect_cancels_timeout_and_next_disconnect_rearms_it(
 
 @pytest.mark.parametrize(
     (
-        "product_id",
+        "refresh_on_reconnect",
         "keep_connection",
         "previously_reached",
         "already_connected",
         "refresh",
     ),
     [
-        ("o3nnpkat", True, True, False, True),
-        ("o3nnpkat", True, False, False, False),
-        ("o3nnpkat", True, True, True, False),
-        ("o3nnpkat", False, True, False, False),
-        ("another_product", True, True, False, False),
+        (True, True, True, False, True),
+        (True, True, False, False, False),
+        (True, True, True, True, False),
+        (True, False, True, False, False),
+        (False, True, True, False, False),
     ],
 )
 async def test_status_request_after_automatic_reconnect(
-    product_id: str,
+    refresh_on_reconnect: bool,
     keep_connection: bool,
     previously_reached: bool,
     already_connected: bool,
     refresh: bool,
 ) -> None:
-    """Only a held BTH08 link that was lost needs a reconnect status request."""
+    """Only opted-in devices refresh after recovering a previously held link."""
     device = _make_device(keep_connection=keep_connection)
-    device._device_info = Mock(product_id=product_id)
+    device._device_info = Mock(product_id="test_product")
+    assert device.refresh_on_reconnect is False
+    device.refresh_on_reconnect = refresh_on_reconnect
     device._last_connected_at = 1.0 if previously_reached else None
     device._client.is_connected = already_connected
     device._is_paired = already_connected

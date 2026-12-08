@@ -381,6 +381,7 @@ class TuyaBLEDevice:
         # drop it again after idle_disconnect_delay seconds of inactivity.
         self._keep_connection = keep_connection
         self._idle_disconnect_delay = idle_disconnect_delay
+        self.refresh_on_reconnect: bool = False
         self._idle_task: asyncio.Task | None = None
         self._idle_disconnecting = False
 
@@ -1196,11 +1197,10 @@ class TuyaBLEDevice:
             await asyncio.sleep(delay)
         if self._stopped:
             return
-        # Initial setup already requests status. Only a previously reached
-        # BTH08 recovering its held connection needs a request here.
+        # Initial setup already requests status; only refresh a recovered link.
         refresh_status = (
-            self.keep_connection
-            and self.product_id == "o3nnpkat"
+            self.refresh_on_reconnect
+            and self.keep_connection
             and self.reachable
             and not self.is_connected
         )
