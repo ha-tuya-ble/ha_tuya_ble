@@ -78,6 +78,7 @@ class TuyaBLEProductInfo:
     fingerbot: TuyaBLEFingerbotInfo | None = None
     watervalve: TuyaBLEWaterValveInfo | None = None
     lock: int | None = None
+    model: str | None = None
 
 
 class TuyaBLEEntity(CoordinatorEntity):
@@ -288,7 +289,30 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
         return not self._disconnected
 
     @callback
+    def async_update_device_info(self) -> None:
+        """Synchronize version metadata once it has been read over BLE."""
+        device = self._device
+        sw_version = _get_software_version(device)
+        hw_version = device.hardware_version
+        if sw_version is None and not hw_version:
+            return
+
+        registry = dr.async_get(self.hass)
+        entry = registry.async_get_device(identifiers={(DOMAIN, device.address)})
+        if entry is None:
+            return
+
+        changes = {}
+        if sw_version is not None and entry.sw_version != sw_version:
+            changes["sw_version"] = sw_version
+        if hw_version and entry.hw_version != hw_version:
+            changes["hw_version"] = hw_version
+        if changes:
+            registry.async_update_device(entry.id, **changes)
+
+    @callback
     def _async_handle_connect(self) -> None:
+        self.async_update_device_info()
         self.last_updates = None
         if self._unsub_disconnect is not None:
             self._unsub_disconnect()
@@ -814,6 +838,11 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             "cq7xquhj": TuyaBLEProductInfo(name="Curtain Robot"),
             "dy4dh1q0": TuyaBLEProductInfo(name="AOK AM24 Venetian Blinds Motor"),
             "v3fzfd2y": TuyaBLEProductInfo(name="AOK AM25 Roller Blinds Motor"),
+            "dmpnppa5": TuyaBLEProductInfo(
+                name="A-OK AM25A Roller Blind Motor",
+                manufacturer="A-OK",
+                model="AM25A",
+            ),
         }
     ),
     "ccjqr": TuyaBLECategoryInfo(
@@ -922,6 +951,12 @@ async def get_device_readable_name(
     return "%s %s" % (discovery_info.device.name, short_address)
 
 
+def _get_software_version(device: TuyaBLEDevice) -> str | None:
+    if device.device_version and device.protocol_version:
+        return f"{device.device_version} (protocol {device.protocol_version})"
+    return None
+
+
 def get_device_info(device: TuyaBLEDevice) -> DeviceInfo | None:
     product_info = None
     if device.category and device.product_id:
@@ -933,14 +968,15 @@ def get_device_info(device: TuyaBLEDevice) -> DeviceInfo | None:
         product_name = device.name
     result = DeviceInfo(
         connections={(dr.CONNECTION_BLUETOOTH, device.address)},
-        hw_version=device.hardware_version,
         identifiers={(DOMAIN, device.address)},
         manufacturer=(
             product_info.manufacturer if product_info else DEVICE_DEF_MANUFACTURER
         ),
         model=("%s (%s)")
         % (
-            device.product_model or product_name,
+            (product_info.model if product_info else None)
+            or device.product_model
+            or product_name,
             device.product_id,
         ),
         name=("%s %s")
@@ -948,10 +984,9 @@ def get_device_info(device: TuyaBLEDevice) -> DeviceInfo | None:
             product_name,
             get_short_address(device.address),
         ),
-        sw_version=("%s (protocol %s)")
-        % (
-            device.device_version,
-            device.protocol_version,
-        ),
     )
+    if device.hardware_version:
+        result["hw_version"] = device.hardware_version
+    if (sw_version := _get_software_version(device)) is not None:
+        result["sw_version"] = sw_version
     return result

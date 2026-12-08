@@ -226,6 +226,20 @@
             }
         },
         "select": {
+            "cover_motor_direction": {
+                "name": "Motorrichtung",
+                "state": {
+                    "forward": "Vorwärts",
+                    "back": "Rückwärts"
+                }
+            },
+            "cover_running_mode": {
+                "name": "Motorbetriebsart",
+                "state": {
+                    "continuous": "Dauerbetrieb",
+                    "micro_adjust": "Feineinstellung"
+                }
+            },
             "beep_volume": {
                 "name": "Lautstärke sperren",
                 "state": {
