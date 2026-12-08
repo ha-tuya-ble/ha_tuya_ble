@@ -25,6 +25,7 @@ from custom_components.tuya_ble.tuya_ble.const import TuyaBLECode
         ("cq7xquhj", "fedcba9876543210", 4),
         ("vllfabvs", "fedcba9876543210", 4),
         ("z5ztlw3k", "fedcba9876543210", 4),
+        ("dmpnppa5", "fedcba9876543210", 4),
         ("jntxv3q4", "fedcba9876543210", 14),
     ],
 )

@@ -301,6 +301,20 @@
             }
         },
         "select": {
+            "cover_motor_direction": {
+                "name": "Sens du moteur",
+                "state": {
+                    "forward": "Normal",
+                    "back": "Inversé"
+                }
+            },
+            "cover_running_mode": {
+                "name": "Mode de fonctionnement du moteur",
+                "state": {
+                    "continuous": "Fonctionnement continu",
+                    "micro_adjust": "Réglage fin"
+                }
+            },
             "beep_volume": {
                 "name": "Volume de la serrure",
                 "state": {

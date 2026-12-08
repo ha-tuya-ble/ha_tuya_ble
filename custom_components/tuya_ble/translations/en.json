@@ -301,6 +301,20 @@
             }
         },
         "select": {
+            "cover_motor_direction": {
+                "name": "Motor direction",
+                "state": {
+                    "forward": "Forward",
+                    "back": "Reverse"
+                }
+            },
+            "cover_running_mode": {
+                "name": "Motor running mode",
+                "state": {
+                    "continuous": "Continuous operation",
+                    "micro_adjust": "Micro adjust"
+                }
+            },
             "beep_volume": {
                 "name": "Lock Volume",
                 "state": {

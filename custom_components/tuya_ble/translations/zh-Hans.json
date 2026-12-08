@@ -301,6 +301,20 @@
             }
         },
         "select": {
+            "cover_motor_direction": {
+                "name": "电机方向",
+                "state": {
+                    "forward": "正转",
+                    "back": "反转"
+                }
+            },
+            "cover_running_mode": {
+                "name": "电机运行模式",
+                "state": {
+                    "continuous": "连续运行",
+                    "micro_adjust": "微调"
+                }
+            },
             "beep_volume": {
                 "name": "锁音量",
                 "state": {

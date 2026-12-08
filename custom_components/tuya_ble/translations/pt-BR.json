@@ -301,6 +301,20 @@
             }
         },
         "select": {
+            "cover_motor_direction": {
+                "name": "Direção do motor",
+                "state": {
+                    "forward": "Normal",
+                    "back": "Inversa"
+                }
+            },
+            "cover_running_mode": {
+                "name": "Modo de funcionamento do motor",
+                "state": {
+                    "continuous": "Funcionamento contínuo",
+                    "micro_adjust": "Ajuste fino"
+                }
+            },
             "beep_volume": {
                 "name": "Volume da fechadura",
                 "state": {
