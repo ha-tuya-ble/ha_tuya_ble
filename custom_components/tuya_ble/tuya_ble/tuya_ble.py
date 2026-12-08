@@ -108,6 +108,7 @@ LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
         "tkbdvrzr",
         "axcgw2ox",  # smart toilet seat (category mt), silent with the v2 login key
         "dy4dh1q0",
+        "dmpnppa5",  # A-OK AM25A, standard A201 framing with classic keys
     }
 )
 

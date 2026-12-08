@@ -124,6 +124,32 @@ class TuyaBLETemperatureUnitMapping(TuyaBLESelectMapping):
 
 
 mapping: dict[str, TuyaBLECategorySelectMapping] = {
+    "cl": TuyaBLECategorySelectMapping(
+        products={
+            "dmpnppa5": [
+                TuyaBLESelectMapping(
+                    dp_id=5,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="cover_motor_direction",
+                        icon="mdi:swap-vertical",
+                        entity_category=EntityCategory.CONFIG,
+                        options=["forward", "back"],
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=103,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="cover_running_mode",
+                        icon="mdi:tune",
+                        entity_category=EntityCategory.CONFIG,
+                        options=["continuous", "micro_adjust"],
+                    ),
+                ),
+            ],
+        },
+    ),
     "qn": TuyaBLECategorySelectMapping(
         products={
             "vmdizama": [  # Parking diesel heater
