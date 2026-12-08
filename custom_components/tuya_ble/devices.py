@@ -317,12 +317,12 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
         if not self._device.keep_connection:
             return
 
-        # Inspect the same link/pairing state used by the diagnostics. This
-        # performs no BLE I/O and does not depend on fresh temperature reports.
+        # Reports defer this check; unchanged readings do not imply a lost link.
         if self._device.is_connected:
             self._async_handle_connect()
         elif not self._disconnected:
             self._async_handle_disconnect()
+            self._device.reconnect_if_needed()
 
     async def async_shutdown(self) -> None:
         """Cancel both the link check and any pending availability timeout."""

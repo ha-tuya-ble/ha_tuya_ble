@@ -740,6 +740,24 @@ class TuyaBLEDevice:
         self._idle_task = None
         await self._execute_disconnect()
 
+    def reconnect_if_needed(self) -> None:
+        """Recover a held link whose disconnect callback was missed."""
+        if (
+            not self._keep_connection
+            or not self.reachable
+            or self._stopped
+            or self._expected_disconnect
+            or self.is_connected
+            or self._connect_lock.locked()
+            or (self._reconnect_task and not self._reconnect_task.done())
+        ):
+            return
+        client = self._client
+        self._client = None
+        self._is_paired = False
+        self._clean_input()
+        self._reconnect_task = asyncio.create_task(self._release_and_reconnect(client))
+
     def _disconnected(self, client: BleakClientWithServiceCache) -> None:
         """Disconnected callback."""
         was_paired = self._is_paired
@@ -768,7 +786,9 @@ class TuyaBLEDevice:
                 self.rssi,
             )
             if self._keep_connection:
-                asyncio.create_task(self._release_and_reconnect(dropped_client))
+                self._reconnect_task = asyncio.create_task(
+                    self._release_and_reconnect(dropped_client)
+                )
             else:
                 asyncio.create_task(self._release_client(dropped_client))
         elif dropped_client is not None:

@@ -21,8 +21,11 @@ def _make_device(keep_connection: bool = True) -> TuyaBLEDevice:
         BLEDevice("11:22:33:44:55:66", "BTH08 test", {}, rssi=-50),
         keep_connection=keep_connection,
     )
-    device._client = Mock(is_connected=True)
+    device._client = Mock(is_connected=True, disconnect=AsyncMock())
     device._is_paired = True
+    device._last_connected_at = 1.0
+    # Availability tests must not start real BLE connection attempts.
+    device._schedule_reconnect = Mock()
     return device
 
 
@@ -62,6 +65,7 @@ async def test_missing_disconnect_callback_expires_cached_temperature(
         device._is_paired = False
         await _advance(hass, freezer, 31)
         assert sensor.available  # Preserve the existing disconnect grace period.
+        device._schedule_reconnect.assert_called_once_with(0)
         await _advance(hass, freezer, SET_DISCONNECTED_DELAY + 1)
 
         assert not sensor.available
