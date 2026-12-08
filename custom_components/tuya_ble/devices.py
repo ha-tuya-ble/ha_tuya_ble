@@ -907,6 +907,13 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             ),
         },
     ),
+    "gcj": TuyaBLECategoryInfo(
+        products={
+            "9hdajpiw": TuyaBLEProductInfo(  # device product_id
+                name="Robot Mower PAMRC 250 A1 (BT) City",
+            ),
+        },
+    ),
     "swtz": TuyaBLECategoryInfo(
         products={
             "o3nnpkat": TuyaBLEProductInfo(
@@ -917,13 +924,6 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             ),
             "3rzngbyy": TuyaBLEProductInfo(  # GTGT 2.4 A2 / BBQ-SHUNKANG
                 name="GRILLMEISTER Grill Thermometer",
-            ),
-        },
-    ),
-    "gcj": TuyaBLECategoryInfo(
-        products={
-            "9hdajpiw": TuyaBLEProductInfo(  # device product_id
-                name="Robot Mower PAMRC 250 A1 (BT) City",
             ),
         },
     ),
