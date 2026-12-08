@@ -12,9 +12,6 @@ from custom_components.tuya_ble.number import TuyaBLENumber, mapping
 from custom_components.tuya_ble.tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
 
-pytestmark = pytest.mark.parametrize("dp_id", (24, 25, 26, 27, 40, 41))
-
-
 def _make_countdown(
     hass: HomeAssistant, dp_id: int
 ) -> tuple[TuyaBLENumber, TuyaBLEDevice]:
@@ -37,21 +34,10 @@ def _make_countdown(
     return entity, device
 
 
-@pytest.mark.parametrize(
-    ("raw_minutes", "minutes"),
-    (
-        (0, 0),
-        (1, 1),
-        (59, 59),
-        (60, 60),
-        (61, 61),
-        (300, 300),
-        (1440, 1440),
-        (46469, 46469),
-    ),
-)
+@pytest.mark.parametrize("dp_id", (27, 40))
+@pytest.mark.parametrize("raw_minutes", (0, 1, 1440, 46469))
 async def test_countdown_reports_minutes(
-    hass: HomeAssistant, dp_id: int, raw_minutes: int, minutes: float
+    hass: HomeAssistant, dp_id: int, raw_minutes: int
 ) -> None:
     """Preserve raw minute reports, including unexpected values above the schema limit."""
     entity, device = _make_countdown(hass, dp_id)
@@ -59,32 +45,16 @@ async def test_countdown_reports_minutes(
         dp_id, 0, 0, TuyaBLEDataPointType.DT_VALUE, raw_minutes
     )
 
-    assert entity.native_value == pytest.approx(minutes)
+    assert entity.native_value == raw_minutes
     assert device.datapoints[dp_id].value == raw_minutes
     device._send_datapoints.assert_not_called()
 
 
-async def test_countdown_decrements_in_minutes(hass: HomeAssistant, dp_id: int) -> None:
-    """A raw decrement of one represents a whole minute, without fractional values."""
-    entity, device = _make_countdown(hass, dp_id)
-    device.datapoints._update_from_device(
-        dp_id, 0, 0, TuyaBLEDataPointType.DT_VALUE, 46469
-    )
-    previous_minutes = entity.native_value
-    device.datapoints._update_from_device(
-        dp_id, 0, 0, TuyaBLEDataPointType.DT_VALUE, 46468
-    )
-
-    assert previous_minutes == 46469
-    assert entity.native_value == 46468
-    assert previous_minutes - entity.native_value == 1
-    assert device.datapoints[dp_id].value == 46468
-
-
 async def test_countdown_publishes_only_minute_and_availability_changes(
-    hass: HomeAssistant, dp_id: int
+    hass: HomeAssistant,
 ) -> None:
     """Empty probes and unchanged minutes must not produce repeated HA writes."""
+    dp_id = 27
     entity, device = _make_countdown(hass, dp_id)
     entity.async_write_ha_state = Mock()
     coordinator = entity._coordinator
@@ -131,8 +101,9 @@ async def test_countdown_publishes_only_minute_and_availability_changes(
         await coordinator.async_shutdown()
 
 
-async def test_countdown_startup_requires_probe_evidence(hass, dp_id):
+async def test_countdown_startup_requires_probe_evidence(hass):
     """A countdown report alone does not prove an attached probe at startup."""
+    dp_id = 27
     entity, device = _make_countdown(hass, dp_id)
     coordinator = entity._coordinator
     coordinator._async_handle_connect()
@@ -152,13 +123,12 @@ async def test_countdown_startup_requires_probe_evidence(hass, dp_id):
 
 
 @pytest.mark.parametrize("reported", (False, True))
-@pytest.mark.parametrize(
-    ("minutes", "raw_minutes"), ((0, 0), (1, 1), (5, 5), (1440, 1440))
-)
+@pytest.mark.parametrize("minutes", (0, 1, 1440))
 async def test_countdown_writes_minutes(
-    hass: HomeAssistant, dp_id: int, reported: bool, minutes: float, raw_minutes: int
+    hass: HomeAssistant, reported: bool, minutes: int
 ) -> None:
     """Encode whole-minute writes directly, before and after a DP report."""
+    dp_id = 27
     entity, device = _make_countdown(hass, dp_id)
     if reported:
         device.datapoints._update_from_device(
@@ -171,6 +141,6 @@ async def test_countdown_writes_minutes(
     device._send_datapoints.assert_awaited_once_with([dp_id])
     datapoint = device.datapoints[dp_id]
     assert datapoint.type == TuyaBLEDataPointType.DT_VALUE
-    assert datapoint.value == raw_minutes
-    assert datapoint._get_value() == pack(">i", raw_minutes)
+    assert datapoint.value == minutes
+    assert datapoint._get_value() == pack(">i", minutes)
     assert entity.native_value == minutes

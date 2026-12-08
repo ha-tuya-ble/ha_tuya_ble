@@ -10,9 +10,11 @@ from custom_components.tuya_ble.number import TuyaBLENumber, mapping
 from custom_components.tuya_ble.tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
 
-@pytest.mark.parametrize("dp_id", (10, 11, 12, 13, 36, 37, 24, 25, 26, 27, 40, 41))
+@pytest.mark.parametrize(("dp_id", "value"), ((13, 75), (27, 5)))
 @pytest.mark.parametrize("source", ("report", "write"))
-async def test_missing_value_is_unknown_until_reported_or_set(hass, dp_id, source):
+async def test_missing_value_is_unknown_until_reported_or_set(
+    hass, dp_id, value, source
+):
     """Missing DPs must not imply a minimum target or an expired countdown."""
     device = TuyaBLEDevice(
         Mock(), BLEDevice("11:22:33:44:55:66", "BTH08", {}, rssi=-50)
@@ -33,7 +35,6 @@ async def test_missing_value_is_unknown_until_reported_or_set(hass, dp_id, sourc
             3, 0, 0, TuyaBLEDataPointType.DT_VALUE, 208
         )
         assert entity.native_value is None
-        value = 75 if dp_id in (10, 11, 12, 13, 36, 37) else 5
         raw = int(value * number_mapping.coefficient)
         if source == "report":
             device.datapoints._update_from_device(

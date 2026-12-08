@@ -19,10 +19,9 @@ async def test_presence_controls_each_probe(hass, mask):
     coordinator = TuyaBLECoordinator(hass, device)
     coordinator._async_handle_connect()
     try:
-        if mask is not None:
-            device.datapoints._update_from_device(
-                16, 0, 0, TuyaBLEDataPointType.DT_RAW, bytes([mask])
-            )
+        device.datapoints._update_from_device(
+            16, 0, 0, TuyaBLEDataPointType.DT_RAW, bytes([mask])
+        )
         for bit, dp_id in enumerate((2, 3, 4, 5, 28, 29)):
             probe_mapping = next(
                 item
@@ -37,7 +36,7 @@ async def test_presence_controls_each_probe(hass, mask):
                 dp_id, 0, 0, TuyaBLEDataPointType.DT_VALUE, 208
             )
             sensor._handle_coordinator_update()
-            assert sensor.available == bool((mask or 0) & (1 << bit))
+            assert sensor.available == bool(mask & (1 << bit))
             assert sensor.native_value == 20.8
 
             # Unplugging clears availability immediately, retaining history.
@@ -47,10 +46,9 @@ async def test_presence_controls_each_probe(hass, mask):
             sensor._handle_coordinator_update()
             assert not sensor.available
             assert sensor.native_value == 20.8
-            if mask is not None:
-                device.datapoints._update_from_device(
-                    16, 0, 0, TuyaBLEDataPointType.DT_RAW, bytes([mask])
-                )
+            device.datapoints._update_from_device(
+                16, 0, 0, TuyaBLEDataPointType.DT_RAW, bytes([mask])
+            )
     finally:
         await coordinator.async_shutdown()
 
