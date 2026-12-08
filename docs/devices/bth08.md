@@ -1,95 +1,49 @@
 # BTH08 Smart Meat Thermometer
 
-[Back to supported devices](../../README.md#supported-devices-list)
+[Supported devices](../../README.md#supported-devices-list) · Category `swtz` · Product `o3nnpkat`
 
-- Tuya category: `swtz`
-- Product ID: `o3nnpkat`
+## Controls and readings
 
-## Connection and availability
+- Six probe temperatures and target temperatures in °C. Targets range from
+  −30 to 300 °C with a 1 °C setting step.
+- Six countdowns in minutes, from 0 to 1440 with a one-minute setting step.
+  Zero means expired or stopped; absent probes make their countdowns unavailable.
+- Battery percentage, battery state, and a °C/°F display-unit selector.
+- Targets and countdowns remain unknown until reported or set.
 
-Saved devices load even when powered off or outside Bluetooth range. Entities
-remain unavailable until a connection is established; a new advertisement
-wakes the initial connection attempt.
+## Availability
 
-With **Keep BLE connection open** enabled, the thermometer becomes unavailable
-immediately when a disconnect is detected, without the usual ten-minute grace
-period. A missed disconnect callback is detected by the next 30-second link
-check. The last readings remain in history.
+Saved devices can load while offline and connect when an advertisement arrives.
+Probe availability follows DP16's presence bitmap: bits 0–5 identify slots 1–6.
+Before its first report, a temperature report makes that probe available;
+malformed presence data makes probes unavailable. Cached readings are retained.
 
-## Probe temperatures
+With **Keep BLE connection open** enabled, a detected disconnect makes the
+thermometer unavailable immediately. After 30 seconds without datapoint reports,
+the integration checks the BLE link and recovers a lost connection. Unchanged
+temperatures alone do not make a connected device unavailable.
 
-Probe temperature availability follows the DP16 raw presence bitmap, rather
-than the last reported temperature: unplugged probes retain cached readings.
-Runtime captures show `00` with no probe, `08` with a probe in slot 4 and
-`20` with a probe in slot 6.
-Bits 0–5 correspond to slots 1–6, confirmed by runtime captures including `01`
-for slot 1, `02` for slot 2 and `14` for slots 3 and 5 together.
-Before DP16 first arrives after startup,
-a temperature report received by the integration makes that probe available.
-Once DP16 arrives, its bitmap takes precedence over cached temperatures;
-malformed presence data leaves probes unavailable. Existing entity keys and
-temperature history are preserved.
+## Alarms
 
-## Target temperatures
+| Datapoint | Purpose | Hardware-verified slots |
+| --- | --- | --- |
+| DP22 | Countdown alarm bitmap | 1, 4, 5, 6 |
+| DP23 | Target-temperature alarm bitmap | 4, 5 |
+| DP44 | Silence alarm command: write `false` | Countdown and temperature alarms |
 
-Target temperatures use whole-degree steps (1 °C), matching the device and
-official app. Temperature datapoints retain their Tuya scale of 1.
-Targets and countdowns show unknown until their datapoint is received or a
-setting is written. The minimum allowed target (-30 °C) is not a default
-reported by the device. Reports may arrive incrementally after reconnecting.
+Each bitmap has six binary sensors, with bits 0–5 corresponding to slots 1–6.
+Sensors follow the device's alarm reports, not a local temperature comparison.
+After a held-link disconnect, they remain unknown until their bitmap is reported
+again. Acknowledging an alarm can clear it while the probe is still above target.
 
-## Countdowns
+**Silence alarm** stops the current buzzer without preventing a later alarm.
+DP44 is not a reported switch state or a physical-button event; an alarm clearing
+does not identify how it was acknowledged. Replace uses of the old **Alarm switch
+(unverified)** with `button.press`, and remove its unavailable entity if needed.
 
-The six countdown controls display minutes, with a range of 0–1440 and a
-one-minute setting step. DPs 24, 25, 26, 27, 40 and 41 use whole minutes,
-matching the Tuya schema. Runtime captures about 74 seconds apart show every
-countdown decrementing by one, including DP40 changing from `60` to `59`.
-This supersedes the earlier interpretation of raw values as seconds.
-Reads and writes use minutes directly: a one-minute setting sends `1`,
-and a five-minute setting sends `5`. Countdown states are
-published only when the displayed minute or availability changes; zero is
-reported at expiry. Countdown controls are unavailable for absent probes,
-using the same presence check as their temperatures. Previously observed raw
-values above the schema's 1440-minute maximum remain unexplained and are not
-silently clamped. One-minute writes, expiry reports of zero and physical
-countdown alarms were verified on slots 1, 4, 5 and 6. A countdown control has
-not been found in the official app used during runtime testing.
+## Limitations
 
-## Silence alarm
-
-The **Silence alarm** button sends `false` to DP44 to acknowledge a sounding
-countdown or temperature-target alarm. Hardware tests confirmed that this can
-stop the buzzer without muting subsequent alarms. The thermometer did not
-report DP44 in response to remote writes or a physical button press, so DP44
-does not indicate whether the alarm is enabled or how it was silenced. This
-replaces **Alarm switch (unverified)**. Update any dashboard controls or
-automations to use the new button (`button.press`) and remove the old switch
-entity if it remains listed as unavailable.
-
-## Alarm sensors
-
-### Countdown alarms (DP22)
-
-Six countdown-alarm binary sensors decode DP22's bitmap, with bits 0–5
-corresponding to probes 1–6. Hardware tests verified slots 1 (`01`), 4 (`08`),
-5 (`10`) and 6 (`20`). Both the physical button and the DP44 command
-clear the active alarm bit; a change to `00` does not identify which button was
-used. When slots 5 and 1 expired a couple of seconds apart, the thermometer
-reported their bits in succession, not together. Simultaneous alarm bits and
-whether one button press clears more than one alarm are unverified. These
-sensors track the reported alarm independently of probe presence.
-
-### Target-temperature alarms (DP23)
-
-Six target-temperature alarm binary sensors decode DP23's bitmap, also using
-bits 0–5 for probes 1–6. Hardware tests verified slot 4 (`08`) and slot 5
-(`10`) while DP22 stayed clear. The sensors follow the thermometer's alarm
-report, not a comparison of the current and target temperatures. For example,
-slot 5 cleared after the Silence alarm command while still above target, then
-reported a new alarm when warmed again after cooling.
-
-### Availability
-
-Both sets of alarm sensors become unavailable when the held BLE connection
-is lost. After reconnecting, each set remains unknown until its own bitmap
-is reported again.
+Other alarm slots use the inferred bit layout. Simultaneous alarms and whether
+one command clears multiple alarms are unverified. Reported countdown values
+above 1440 remain unexplained and are not clamped. Countdown controls were not
+found in the official app used during testing.
