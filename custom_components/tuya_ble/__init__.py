@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from bleak.backends.device import BLEDevice
 from bleak_retry_connector import BLEAK_RETRY_EXCEPTIONS as BLEAK_EXCEPTIONS, get_device
 
 from homeassistant.components import bluetooth
@@ -135,16 +136,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Tuya BLE from a config entry."""
 
     address: str = entry.data[CONF_ADDRESS]
-    ble_device = bluetooth.async_ble_device_from_address(
-        hass, address.upper(), True
-    ) or await get_device(address)
+    ble_device = bluetooth.async_ble_device_from_address(hass, address.upper(), True)
+    if ble_device is None:
+        try:
+            ble_device = await get_device(address)
+        except BLEAK_EXCEPTIONS + (TimeoutError,) as ex:
+            _LOGGER.debug("%s: Device lookup failed (%s)", address, type(ex).__name__)
+    device_seen = asyncio.Event()
+    if ble_device:
+        device_seen.set()
     if not ble_device:
-        _async_watch_for_device(hass, entry, address.upper())
-        raise ConfigEntryNotReady(
-            f"Could not find Tuya BLE device with address {address}"
+        # Load the saved device's mappings even while it is powered off. This
+        # placeholder is never used for BLE I/O; an advertisement replaces it.
+        ble_device = BLEDevice(
+            address=address,
+            name=entry.title,
+            details={},
+            rssi=-127,
         )
 
-    _async_stop_watching(entry)
     manager = HASSTuyaBLEDeviceManager(hass, entry.options.copy())
     device = TuyaBLEDevice(
         manager,
@@ -158,6 +168,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     await device.initialize()
     product_info = get_device_product_info(device)
+    if product_info is not None:
+        device.refresh_on_reconnect = product_info.refresh_on_reconnect
+    if not device_seen.is_set() and product_info is None:
+        # Without a known product, there are no saved mappings to load. Use
+        # upstream's discovery watcher to retry setup when the device returns.
+        _async_watch_for_device(hass, entry, address.upper())
+        raise ConfigEntryNotReady(
+            f"Could not find Tuya BLE device with address {address}"
+        )
+    _async_stop_watching(entry)
 
     coordinator = TuyaBLECoordinator(hass, device)
 
@@ -174,6 +194,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         """
         delay = 60
         while True:
+            await device_seen.wait()
             try:
                 # Cap a single attempt: `_ensure_connected()` retries internally and
                 # can occupy the task for a long time, which would delay the next
@@ -203,12 +224,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         device.set_ble_device_and_advertisement_data(
             service_info.device, service_info.advertisement
         )
+        device_seen.set()
 
     entry.async_on_unload(
         bluetooth.async_register_callback(
             hass,
             _async_update_ble,
-            BluetoothCallbackMatcher({ADDRESS: address}),
+            BluetoothCallbackMatcher({ADDRESS: address.upper()}),
             bluetooth.BluetoothScanningMode.ACTIVE,
         )
     )

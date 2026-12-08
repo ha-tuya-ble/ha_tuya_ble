@@ -327,6 +327,21 @@ mapping: dict[str, TuyaBLECategoryButtonMapping] = {
             ],
         }
     ),
+    "swtz": TuyaBLECategoryButtonMapping(
+        products={
+            "o3nnpkat": [
+                TuyaBLEButtonMapping(
+                    dp_id=44,
+                    dp_type=TuyaBLEDataPointType.DT_BOOL,
+                    value=False,
+                    description=ButtonEntityDescription(
+                        key="silence_alarm",
+                        icon="mdi:bell-off-outline",
+                    ),
+                ),
+            ],
+        },
+    ),
     "gcj": TuyaBLECategoryButtonMapping(
         products={
             # Each button writes one command value of DP 115

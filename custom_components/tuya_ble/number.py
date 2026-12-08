@@ -23,13 +23,14 @@ from homeassistant.const import (
     UnitOfElectricPotential,
     Platform,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import DOMAIN
 
+from .bth08 import is_probe_available
 from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
@@ -61,6 +62,8 @@ class TuyaBLENumberMapping:
     getter: TuyaBLENumberGetter = None
     setter: TuyaBLENumberSetter = None
     mode: NumberMode = NumberMode.BOX
+    publish_on_change: bool = False
+    default_to_minimum: bool = True
 
 
 def is_fingerbot_in_program_mode(
@@ -1122,6 +1125,50 @@ mapping: dict[str, TuyaBLECategoryNumberMapping] = {
             ],
         },
     ),
+    "swtz": TuyaBLECategoryNumberMapping(
+        products={
+            "o3nnpkat": [
+                # Probe target temperatures
+                *[
+                    TuyaBLENumberMapping(
+                        dp_id=dp_id,
+                        description=NumberEntityDescription(
+                            key=f"probe_{probe}_target_temperature",
+                            device_class=NumberDeviceClass.TEMPERATURE,
+                            icon="mdi:thermometer-check",
+                            native_min_value=-30.0,
+                            native_max_value=300.0,
+                            native_step=1.0,
+                            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                        ),
+                        coefficient=10.0,
+                        default_to_minimum=False,
+                    )
+                    for probe, dp_id in enumerate((10, 11, 12, 13, 36, 37), start=1)
+                ],
+                # Runtime timing agrees with the Tuya schema: raw values are
+                # whole minutes. Do not scale reads or writes by 60.
+                *[
+                    TuyaBLENumberMapping(
+                        dp_id=dp_id,
+                        description=NumberEntityDescription(
+                            key=f"probe_{probe}_countdown",
+                            device_class=NumberDeviceClass.DURATION,
+                            icon="mdi:timer",
+                            native_min_value=0,
+                            native_max_value=1440,
+                            native_step=1,
+                            native_unit_of_measurement=UnitOfTime.MINUTES,
+                        ),
+                        is_available=is_probe_available,
+                        publish_on_change=True,
+                        default_to_minimum=False,
+                    )
+                    for probe, dp_id in enumerate((24, 25, 26, 27, 40, 41), start=1)
+                ],
+            ],
+        },
+    ),
     "gcj": TuyaBLECategoryNumberMapping(
         products={
             "9hdajpiw": [
@@ -1191,6 +1238,18 @@ class TuyaBLENumber(TuyaBLEEntity, NumberEntity):
         super().__init__(hass, coordinator, device, product, mapping.description)
         self._mapping = mapping
         self._attr_mode = mapping.mode
+        self._last_published_state: tuple[bool, float | None] | None = None
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Suppress unchanged reports for numbers that opt into this behavior."""
+        if self._mapping.publish_on_change:
+            available = self.available
+            state = (available, self.native_value if available else None)
+            if state == self._last_published_state:
+                return
+            self._last_published_state = state
+        super()._handle_coordinator_update()
 
     @property
     def native_value(self) -> float | None:
@@ -1202,7 +1261,9 @@ class TuyaBLENumber(TuyaBLEEntity, NumberEntity):
         if datapoint:
             return datapoint.value / self._mapping.coefficient
 
-        return self._mapping.description.native_min_value
+        if self._mapping.default_to_minimum:
+            return self._mapping.description.native_min_value
+        return None
 
     def set_native_value(self, value: float) -> None:
         """Set new value."""

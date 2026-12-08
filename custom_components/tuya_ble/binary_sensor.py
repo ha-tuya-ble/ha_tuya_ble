@@ -73,6 +73,7 @@ class TuyaBLEBinarySensorMapping:
     # coefficient: float = 1.0
     # icons: list[str] | None = None
     is_available: TuyaBLEBinarySensorIsAvailable = None
+    require_current_report: bool = False
 
 
 @dataclass
@@ -84,6 +85,28 @@ class TuyaBLECategoryBinarySensorMapping:
 
 
 mapping: dict[str, TuyaBLECategoryBinarySensorMapping] = {
+    "swtz": TuyaBLECategoryBinarySensorMapping(
+        products={
+            "o3nnpkat": [
+                TuyaBLEBinarySensorMapping(
+                    dp_id=dp_id,
+                    dp_type=TuyaBLEDataPointType.DT_BITMAP,
+                    bit=probe - 1,
+                    require_current_report=True,
+                    description=BinarySensorEntityDescription(
+                        key=f"probe_{probe}_{alarm}_alarm",
+                        device_class=BinarySensorDeviceClass.PROBLEM,
+                        icon=icon,
+                    ),
+                )
+                for dp_id, alarm, icon in (
+                    (22, "countdown", "mdi:timer-alert"),
+                    (23, "target_temperature", "mdi:thermometer-alert"),
+                )
+                for probe in range(1, 7)
+            ],
+        },
+    ),
     "dcb": TuyaBLECategoryBinarySensorMapping(
         products={
             **dict.fromkeys(
@@ -496,7 +519,11 @@ class TuyaBLEBinarySensor(TuyaBLEEntity, BinarySensorEntity):
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        if self._mapping.getter is not None:
+        if self._mapping.require_current_report and not (
+            self._coordinator.has_current_datapoint(self._mapping.dp_id)
+        ):
+            self._attr_is_on = None
+        elif self._mapping.getter is not None:
             self._mapping.getter(self)
         else:
             datapoint = self._device.datapoints[self._mapping.dp_id]

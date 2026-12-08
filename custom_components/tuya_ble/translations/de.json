@@ -104,6 +104,42 @@
             },
             "machine_cover": {
                 "name": "Abdeckung"
+            },
+            "probe_1_countdown_alarm": {
+                "name": "Countdown-Alarm Sonde 1"
+            },
+            "probe_2_countdown_alarm": {
+                "name": "Countdown-Alarm Sonde 2"
+            },
+            "probe_3_countdown_alarm": {
+                "name": "Countdown-Alarm Sonde 3"
+            },
+            "probe_4_countdown_alarm": {
+                "name": "Countdown-Alarm Sonde 4"
+            },
+            "probe_5_countdown_alarm": {
+                "name": "Countdown-Alarm Sonde 5"
+            },
+            "probe_6_countdown_alarm": {
+                "name": "Countdown-Alarm Sonde 6"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 1"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 2"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 3"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 4"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 5"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Zieltemperaturalarm von Fühler 6"
             }
         },
         "button": {
@@ -148,6 +184,9 @@
             },
             "clear_zones": {
                 "name": "Zonen löschen"
+            },
+            "silence_alarm": {
+                "name": "Alarm stummschalten"
             }
         },
         "event": {
@@ -223,6 +262,42 @@
             },
             "off_delay": {
                 "name": "Ausschaltverzögerung"
+            },
+            "probe_1_target_temperature": {
+                "name": "Zieltemperatur von Fühler 1"
+            },
+            "probe_1_countdown": {
+                "name": "Countdown für Fühler 1"
+            },
+            "probe_2_target_temperature": {
+                "name": "Zieltemperatur von Fühler 2"
+            },
+            "probe_2_countdown": {
+                "name": "Countdown für Fühler 2"
+            },
+            "probe_3_target_temperature": {
+                "name": "Zieltemperatur von Fühler 3"
+            },
+            "probe_3_countdown": {
+                "name": "Countdown für Fühler 3"
+            },
+            "probe_4_target_temperature": {
+                "name": "Zieltemperatur von Fühler 4"
+            },
+            "probe_4_countdown": {
+                "name": "Countdown für Fühler 4"
+            },
+            "probe_5_target_temperature": {
+                "name": "Zieltemperatur von Fühler 5"
+            },
+            "probe_5_countdown": {
+                "name": "Countdown für Fühler 5"
+            },
+            "probe_6_target_temperature": {
+                "name": "Zieltemperatur von Fühler 6"
+            },
+            "probe_6_countdown": {
+                "name": "Countdown für Fühler 6"
             }
         },
         "select": {
@@ -444,7 +519,10 @@
                     "high": "Hoch",
                     "low": "Niedrig",
                     "middle": "Mittel",
-                    "normal": "Normal"
+                    "normal": "Normal",
+                    "idle": "Inaktiv",
+                    "charging": "Lädt",
+                    "low_battery": "Batterie schwach"
                 }
             },
             "carbon_dioxide": {
@@ -681,6 +759,24 @@
                 "state": {
                     "heating": "Heizen"
                 }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "Temperatur von Fühler 1"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "Temperatur von Fühler 2"
+            },
+            "bth08_probe_3_temperature": {
+                "name": "Temperatur von Fühler 3"
+            },
+            "bth08_probe_4_temperature": {
+                "name": "Temperatur von Fühler 4"
+            },
+            "bth08_probe_5_temperature": {
+                "name": "Temperatur von Fühler 5"
+            },
+            "bth08_probe_6_temperature": {
+                "name": "Temperatur von Fühler 6"
             }
         },
         "switch": {

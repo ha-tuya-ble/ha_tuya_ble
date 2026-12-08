@@ -41,6 +41,7 @@ from .const import (
     PARKSIDE_MOWER_STATUSES,
     PARKSIDE_MOWER_WARNINGS,
 )
+from .bth08 import is_probe_available
 from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
@@ -2686,6 +2687,47 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     ),
     "swtz": TuyaBLECategorySensorMapping(
         products={
+            "o3nnpkat": [
+                TuyaBLEBatteryMapping(
+                    dp_id=1,
+                    description=SensorEntityDescription(
+                        key="battery_percentage",
+                        translation_key="battery",
+                        device_class=SensorDeviceClass.BATTERY,
+                        native_unit_of_measurement=PERCENTAGE,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        state_class=SensorStateClass.MEASUREMENT,
+                    ),
+                ),
+                *[
+                    TuyaBLETemperatureMapping(
+                        dp_id=dp_id,
+                        coefficient=10.0,
+                        is_available=is_probe_available,
+                        description=SensorEntityDescription(
+                            key=f"probe_{probe}_temperature",
+                            translation_key=f"bth08_probe_{probe}_temperature",
+                            device_class=SensorDeviceClass.TEMPERATURE,
+                            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                            state_class=SensorStateClass.MEASUREMENT,
+                        ),
+                    )
+                    for probe, dp_id in enumerate((2, 3, 4, 5, 28, 29), start=1)
+                ],
+                TuyaBLESensorMapping(
+                    dp_id=14,
+                    description=SensorEntityDescription(
+                        key="battery_state",
+                        device_class=SensorDeviceClass.ENUM,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        options=[
+                            "idle",
+                            "charging",
+                            "low_battery",
+                        ],
+                    ),
+                ),
+            ],
             **dict.fromkeys(
                 [
                     "iv13iqhf",  # Lidl GRILLMEISTER Bluetooth Cooking Thermometer

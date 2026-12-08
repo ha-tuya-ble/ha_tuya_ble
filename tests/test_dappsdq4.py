@@ -30,7 +30,7 @@ async def test_lock_dp33_polarity_and_timestamped_open(hass: HomeAssistant) -> N
     )
 
     device = TuyaBLEDevice(
-        Mock(), BLEDevice(name="Test lock", address="02:00:00:00:00:01", details="")
+        Mock(), BLEDevice(name="Test lock", address="02:00:00:00:00:01", details="", rssi=-50)
     )
     device._device_info = TuyaBLEDeviceCredentials(
         uuid="testuuid00000001",

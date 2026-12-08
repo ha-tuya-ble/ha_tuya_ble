@@ -382,6 +382,7 @@ class TuyaBLEDevice:
         # drop it again after idle_disconnect_delay seconds of inactivity.
         self._keep_connection = keep_connection
         self._idle_disconnect_delay = idle_disconnect_delay
+        self.refresh_on_reconnect: bool = False
         self._idle_task: asyncio.Task | None = None
         self._idle_disconnecting = False
 
@@ -746,6 +747,24 @@ class TuyaBLEDevice:
         self._idle_task = None
         await self._execute_disconnect()
 
+    def reconnect_if_needed(self) -> None:
+        """Recover a held link whose disconnect callback was missed."""
+        if (
+            not self._keep_connection
+            or not self.reachable
+            or self._stopped
+            or self._expected_disconnect
+            or self.is_connected
+            or self._connect_lock.locked()
+            or (self._reconnect_task and not self._reconnect_task.done())
+        ):
+            return
+        client = self._client
+        self._client = None
+        self._is_paired = False
+        self._clean_input()
+        self._reconnect_task = asyncio.create_task(self._release_and_reconnect(client))
+
     def _disconnected(self, client: BleakClientWithServiceCache) -> None:
         """Disconnected callback."""
         was_paired = self._is_paired
@@ -767,13 +786,16 @@ class TuyaBLEDevice:
             self.rssi,
         )
         if was_paired:
+            self._fire_disconnected_callbacks()
             _LOGGER.debug(
                 "%s: Scheduling reconnect; RSSI: %s",
                 self.address,
                 self.rssi,
             )
             if self._keep_connection:
-                asyncio.create_task(self._release_and_reconnect(dropped_client))
+                self._reconnect_task = asyncio.create_task(
+                    self._release_and_reconnect(dropped_client)
+                )
             else:
                 asyncio.create_task(self._release_client(dropped_client))
         elif dropped_client is not None:
@@ -1176,6 +1198,13 @@ class TuyaBLEDevice:
             await asyncio.sleep(delay)
         if self._stopped:
             return
+        # Initial setup already requests status; only refresh a recovered link.
+        refresh_status = (
+            self.refresh_on_reconnect
+            and self.keep_connection
+            and self.reachable
+            and not self.is_connected
+        )
         _LOGGER.debug("%s: Reconnect, ensuring connection", self.address)
         async with self._seq_num_lock:
             self._current_seq_num = 1
@@ -1191,6 +1220,16 @@ class TuyaBLEDevice:
             _LOGGER.debug(
                 "%s: Reconnect, unexpected error", self.address, exc_info=True
             )
+        else:
+            if refresh_status and self.is_connected:
+                try:
+                    await self.update()
+                except Exception:  # pylint: disable=broad-except
+                    _LOGGER.debug(
+                        "%s: Status request after reconnect failed",
+                        self.address,
+                        exc_info=True,
+                    )
 
     @property
     def is_connected(self) -> bool:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 import logging
@@ -79,6 +80,8 @@ class TuyaBLEProductInfo:
     watervalve: TuyaBLEWaterValveInfo | None = None
     lock: int | None = None
     model: str | None = None
+    refresh_on_reconnect: bool = False
+    disconnect_delay: float = SET_DISCONNECTED_DELAY
 
 
 class TuyaBLEEntity(CoordinatorEntity):
@@ -271,10 +274,16 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
             hass,
             _LOGGER,
             name=DOMAIN,
+            update_interval=timedelta(seconds=30) if device.keep_connection else None,
         )
         self._device = device
+        product = get_device_product_info(device)
+        self._disconnect_delay = (
+            product.disconnect_delay if product else SET_DISCONNECTED_DELAY
+        )
         self._disconnected: bool = True
         self._unsub_disconnect: CALLBACK_TYPE | None = None
+        self._received_datapoints: set[int] = set()
         self.last_updates: list[TuyaBLEDataPoint] | None = None
         device.register_connected_callback(self._async_handle_connect)
         device.register_callback(self._async_handle_update)
@@ -287,6 +296,29 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
             # so availability follows "has been reached", not "is connected".
             return self._device.reachable
         return not self._disconnected
+
+    def has_current_datapoint(self, dp_id: int) -> bool:
+        """Return whether the device reported a datapoint since the last link loss."""
+        return dp_id in self._received_datapoints
+
+    async def _async_update_data(self) -> None:
+        """Check the held BLE link even if no disconnect callback arrived."""
+        if not self._device.keep_connection:
+            return
+
+        # Reports defer this check; unchanged readings do not imply a lost link.
+        if self._device.is_connected:
+            self._async_handle_connect()
+        elif not self._disconnected:
+            self._async_handle_disconnect()
+            self._device.reconnect_if_needed()
+
+    async def async_shutdown(self) -> None:
+        """Cancel both the link check and any pending availability timeout."""
+        if self._unsub_disconnect is not None:
+            self._unsub_disconnect()
+            self._unsub_disconnect = None
+        await super().async_shutdown()
 
     @callback
     def async_update_device_info(self) -> None:
@@ -316,6 +348,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
         self.last_updates = None
         if self._unsub_disconnect is not None:
             self._unsub_disconnect()
+            self._unsub_disconnect = None
         if self._disconnected:
             self._disconnected = False
             self.async_update_listeners()
@@ -323,6 +356,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     @callback
     def _async_handle_update(self, updates: list[TuyaBLEDataPoint]) -> None:
         """Just trigger the callbacks."""
+        self._received_datapoints.update(update.id for update in updates)
         self._async_handle_connect()
         self.last_updates = updates
         self.async_set_updated_data(None)
@@ -343,6 +377,7 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     def _set_disconnected(self, _: None) -> None:
         """Invoke the idle timeout callback, called when the alarm fires."""
         self.last_updates = None
+        self._received_datapoints.clear()
         self._disconnected = True
         self._unsub_disconnect = None
         self.async_update_listeners()
@@ -350,10 +385,13 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     @callback
     def _async_handle_disconnect(self) -> None:
         """Trigger the callbacks for disconnected."""
-        if self._unsub_disconnect is None:
-            delay: float = SET_DISCONNECTED_DELAY
+        if not self._device.keep_connection or self._disconnected:
+            return  # An idle disconnect does not invalidate on-demand reports.
+        if self._disconnect_delay == 0:
+            self._set_disconnected(None)
+        elif self._unsub_disconnect is None:
             self._unsub_disconnect = async_call_later(
-                self.hass, delay, self._set_disconnected
+                self.hass, self._disconnect_delay, self._set_disconnected
             )
 
 
@@ -889,6 +927,11 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
     ),
     "swtz": TuyaBLECategoryInfo(
         products={
+            "o3nnpkat": TuyaBLEProductInfo(
+                name="BTH08 Smart Meat Thermometer",
+                refresh_on_reconnect=True,
+                disconnect_delay=0,
+            ),
             "iv13iqhf": TuyaBLEProductInfo(  # device product_id
                 name="GRILLMEISTER Bluetooth Cooking Thermometer",
             ),
