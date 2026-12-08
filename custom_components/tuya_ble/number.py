@@ -30,12 +30,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import DOMAIN
 
-from .devices import (
-    TuyaBLEData,
-    TuyaBLEEntity,
-    TuyaBLEProductInfo,
-    bth08_probe_connected,
-)
+from .bth08 import is_probe_available
+from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
 _LOGGER = logging.getLogger(__name__)
@@ -68,14 +64,6 @@ class TuyaBLENumberMapping:
     mode: NumberMode = NumberMode.BOX
     publish_on_change: bool = False
     default_to_minimum: bool = True
-
-
-def is_bth08_countdown_available(
-    self: TuyaBLENumber, product: TuyaBLEProductInfo
-) -> bool:
-    """Hide countdowns for absent probes using the same presence as temperatures."""
-    temperature_dp = {24: 2, 25: 3, 26: 4, 27: 5, 40: 28, 41: 29}[self._mapping.dp_id]
-    return bth08_probe_connected(self._device, temperature_dp)
 
 
 def is_fingerbot_in_program_mode(
@@ -1172,7 +1160,7 @@ mapping: dict[str, TuyaBLECategoryNumberMapping] = {
                             native_step=1,
                             native_unit_of_measurement=UnitOfTime.MINUTES,
                         ),
-                        is_available=is_bth08_countdown_available,
+                        is_available=is_probe_available,
                         publish_on_change=True,
                         default_to_minimum=False,
                     )

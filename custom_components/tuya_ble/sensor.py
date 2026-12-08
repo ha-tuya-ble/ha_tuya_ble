@@ -41,12 +41,8 @@ from .const import (
     PARKSIDE_MOWER_STATUSES,
     PARKSIDE_MOWER_WARNINGS,
 )
-from .devices import (
-    TuyaBLEData,
-    TuyaBLEEntity,
-    TuyaBLEProductInfo,
-    bth08_probe_connected,
-)
+from .bth08 import is_probe_available
+from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
 _LOGGER = logging.getLogger(__name__)
@@ -91,11 +87,6 @@ class TuyaBLETemperatureMapping(TuyaBLESensorMapping):
             state_class=SensorStateClass.MEASUREMENT,
         )
     )
-
-
-def is_bth08_probe_connected(self: TuyaBLESensor, product: TuyaBLEProductInfo) -> bool:
-    """Read probe presence from DP16; temperature DPs retain unplugged readings."""
-    return bth08_probe_connected(self._device, self._mapping.dp_id)
 
 
 def is_co2_alarm_enabled(self: TuyaBLESensor, product: TuyaBLEProductInfo) -> bool:
@@ -2711,7 +2702,7 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                     TuyaBLETemperatureMapping(
                         dp_id=dp_id,
                         coefficient=10.0,
-                        is_available=is_bth08_probe_connected,
+                        is_available=is_probe_available,
                         description=SensorEntityDescription(
                             key=f"probe_{probe}_temperature",
                             translation_key=f"bth08_probe_{probe}_temperature",
