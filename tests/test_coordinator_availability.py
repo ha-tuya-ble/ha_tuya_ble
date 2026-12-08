@@ -1,7 +1,7 @@
 """Test availability when a held BLE link disappears or reconnects."""
 
 from datetime import timedelta
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from bleak.backends.device import BLEDevice
 from homeassistant.core import HomeAssistant
@@ -10,7 +10,11 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 import pytest
 
 from custom_components.tuya_ble.const import SET_DISCONNECTED_DELAY
-from custom_components.tuya_ble.devices import TuyaBLECoordinator, TuyaBLEProductInfo
+from custom_components.tuya_ble.devices import (
+    TuyaBLECoordinator,
+    TuyaBLEProductInfo,
+    devices_database,
+)
 from custom_components.tuya_ble.sensor import TuyaBLESensor, mapping
 from custom_components.tuya_ble.tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
@@ -216,7 +220,7 @@ async def test_shutdown_cancels_pending_disconnect_timeout(
 async def test_bth08_disconnect_has_no_grace_period(hass, freezer, notification):
     """A lost BTH08 link publishes unavailability without the ten-minute grace."""
     device = _make_device()
-    device._device_info = Mock(product_id="o3nnpkat")
+    device._device_info = Mock(category="swtz", product_id="o3nnpkat")
     device.datapoints._update_from_device(3, 0, 0, TuyaBLEDataPointType.DT_VALUE, 206)
     coordinator = TuyaBLECoordinator(hass, device)
     listener = Mock()
@@ -247,4 +251,26 @@ async def test_bth08_disconnect_has_no_grace_period(hass, freezer, notification)
         assert coordinator.connected
     finally:
         unsubscribe()
+        await coordinator.async_shutdown()
+
+
+@pytest.mark.parametrize("delay", (0, 15))
+async def test_disconnect_delay_comes_from_product_metadata(hass, freezer, delay):
+    """Custom disconnect delays work independently of the BTH08 product ID."""
+    device = _make_device()
+    device._device_info = Mock(category="swtz", product_id="test_product")
+    with patch.dict(
+        devices_database["swtz"].products,
+        {"test_product": TuyaBLEProductInfo("Test product", disconnect_delay=delay)},
+    ):
+        coordinator = TuyaBLECoordinator(hass, device)
+    try:
+        coordinator._async_handle_connect()
+        coordinator._async_handle_disconnect()
+        if delay:
+            assert coordinator.connected
+            await _advance(hass, freezer, delay + 1)
+        assert not coordinator.connected
+        assert coordinator._unsub_disconnect is None
+    finally:
         await coordinator.async_shutdown()

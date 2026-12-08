@@ -19,7 +19,7 @@ async def test_alarm_bitmap_lifecycle(hass, probe, dp_id, alarm):
     device = TuyaBLEDevice(
         Mock(), BLEDevice("11:22:33:44:55:66", "BTH08", {}, rssi=-50)
     )
-    device._device_info = Mock(product_id="o3nnpkat")
+    device._device_info = Mock(category="swtz", product_id="o3nnpkat")
     coordinator = TuyaBLECoordinator(hass, device)
     entity = TuyaBLEBinarySensor(
         hass,

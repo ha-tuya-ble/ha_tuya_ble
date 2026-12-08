@@ -80,6 +80,7 @@ class TuyaBLEProductInfo:
     watervalve: TuyaBLEWaterValveInfo | None = None
     lock: int | None = None
     refresh_on_reconnect: bool = False
+    disconnect_delay: float = SET_DISCONNECTED_DELAY
 
 
 class TuyaBLEEntity(CoordinatorEntity):
@@ -275,6 +276,10 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
             update_interval=timedelta(seconds=30) if device.keep_connection else None,
         )
         self._device = device
+        product = get_device_product_info(device)
+        self._disconnect_delay = (
+            product.disconnect_delay if product else SET_DISCONNECTED_DELAY
+        )
         self._disconnected: bool = True
         self._unsub_disconnect: CALLBACK_TYPE | None = None
         self._received_datapoints: set[int] = set()
@@ -356,19 +361,13 @@ class TuyaBLECoordinator(DataUpdateCoordinator[None]):
     @callback
     def _async_handle_disconnect(self) -> None:
         """Trigger the callbacks for disconnected."""
-        if not self._device.keep_connection:
+        if not self._device.keep_connection or self._disconnected:
             return  # An idle disconnect does not invalidate on-demand reports.
-        if self._device.product_id == "o3nnpkat":
-            if self._unsub_disconnect is not None:
-                self._unsub_disconnect()
-                self._unsub_disconnect = None
-            if not self._disconnected:
-                self._set_disconnected(None)
-            return
-        if not self._disconnected and self._unsub_disconnect is None:
-            delay: float = SET_DISCONNECTED_DELAY
+        if self._disconnect_delay == 0:
+            self._set_disconnected(None)
+        elif self._unsub_disconnect is None:
             self._unsub_disconnect = async_call_later(
-                self.hass, delay, self._set_disconnected
+                self.hass, self._disconnect_delay, self._set_disconnected
             )
 
 
@@ -902,6 +901,7 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             "o3nnpkat": TuyaBLEProductInfo(
                 name="BTH08 Smart Meat Thermometer",
                 refresh_on_reconnect=True,
+                disconnect_delay=0,
             ),
             "iv13iqhf": TuyaBLEProductInfo(  # device product_id
                 name="GRILLMEISTER Bluetooth Cooking Thermometer",
