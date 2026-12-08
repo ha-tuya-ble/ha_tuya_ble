@@ -3,10 +3,7 @@
 from unittest.mock import Mock, AsyncMock
 from homeassistant.core import HomeAssistant
 from custom_components.tuya_ble.light import TuyaBLELight, TuyaLightEntityDescription
-from custom_components.tuya_ble.tuya_ble.tuya_ble import (
-    TuyaBLEDataPointType,
-    TuyaBLEDeviceFunction,
-)
+from custom_components.tuya_ble.tuya_ble.tuya_ble import TuyaBLEDataPointType, TuyaBLEDeviceFunction
 from custom_components.tuya_ble.const import DPCode, DPType
 from custom_components.tuya_ble.tuya_ble.manager import TuyaBLEDeviceCredentials
 
@@ -23,7 +20,7 @@ CONFIG = {
                 "id": "switch_led",
                 "platform": "light",
                 "restore_on_reconnect": False,
-                "address": "12:23:44",
+                "address": "12:23:44"
             }
         ],
     }
@@ -34,12 +31,7 @@ async def test_light(hass: HomeAssistant) -> None:
     from pytest_homeassistant_custom_component.common import MockConfigEntry
     from custom_components.tuya_ble.const import DOMAIN
     from custom_components.tuya_ble.cloud import HASSTuyaBLEDeviceManager
-    from custom_components.tuya_ble.devices import (
-        TuyaBLEDevice,
-        TuyaBLEProductInfo,
-        TuyaBLECoordinator,
-        TuyaBLEData,
-    )
+    from custom_components.tuya_ble.devices import TuyaBLEDevice, TuyaBLEProductInfo, TuyaBLECoordinator, TuyaBLEData
     from bleak.backends.device import BLEDevice
 
     entry = MockConfigEntry(
@@ -100,7 +92,9 @@ async def test_light(hass: HomeAssistant) -> None:
         name="Led",
     )
 
-    entity = TuyaBLELight(hass, coordinator, device, product_info, description)
+    entity = TuyaBLELight(
+        hass, coordinator, device, product_info, description
+    )
     entity.async_write_ha_state = Mock()
 
     # Initial state
@@ -133,11 +127,7 @@ async def test_light_color_temp_kelvin(hass: HomeAssistant) -> None:
     from pytest_homeassistant_custom_component.common import MockConfigEntry
     from custom_components.tuya_ble.const import DOMAIN
     from custom_components.tuya_ble.cloud import HASSTuyaBLEDeviceManager
-    from custom_components.tuya_ble.devices import (
-        TuyaBLEDevice,
-        TuyaBLEProductInfo,
-        TuyaBLECoordinator,
-    )
+    from custom_components.tuya_ble.devices import TuyaBLEDevice, TuyaBLEProductInfo, TuyaBLECoordinator
     from bleak.backends.device import BLEDevice
 
     entry = MockConfigEntry(domain=DOMAIN, data={"address": DEVICE_ADDRESS})

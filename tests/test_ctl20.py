@@ -30,8 +30,7 @@ MEMBER3_VALUE = base64.b64encode(MEMBER3_PAYLOAD).decode()
 
 def _device(product_id: str = "tkbdvrzr") -> TuyaBLEDevice:
     device = TuyaBLEDevice(
-        Mock(),
-        BLEDevice(name="CTL20", address="02:00:00:00:00:02", details="", rssi=-50),
+        Mock(), BLEDevice(name="CTL20", address="02:00:00:00:00:02", details="", rssi=-50)
     )
     device._device_info = TuyaBLEDeviceCredentials(
         uuid="testuuid00000002",

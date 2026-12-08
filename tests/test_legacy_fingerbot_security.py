@@ -49,9 +49,7 @@ async def test_device_selects_matching_login_and_session_security(
     )
     manager = Mock()
     manager.get_device_credentials = AsyncMock(return_value=creds)
-    device = TuyaBLEDevice(
-        manager, BLEDevice("11:22:33:44:55:66", "Test", {}, rssi=-50)
-    )
+    device = TuyaBLEDevice(manager, BLEDevice("11:22:33:44:55:66", "Test", {}, rssi=-50))
     assert await device._update_device_info()
 
     material = (

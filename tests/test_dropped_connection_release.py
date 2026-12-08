@@ -36,9 +36,7 @@ async def _make_device(hass: HomeAssistant) -> TuyaBLEDevice:
     )
     entry.add_to_hass(hass)
 
-    ble_device = BLEDevice(
-        name="bob", address="11:22:33:44:55:66", details="", rssi=-50
-    )
+    ble_device = BLEDevice(name="bob", address="11:22:33:44:55:66", details="", rssi=-50)
     manager = HASSTuyaBLEDeviceManager(hass, entry.options.copy())
     device = TuyaBLEDevice(manager, ble_device)
     await device.initialize()
