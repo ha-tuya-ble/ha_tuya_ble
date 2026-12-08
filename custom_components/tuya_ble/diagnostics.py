@@ -19,9 +19,9 @@ from .const import (
     CONF_SEC_KEY,
     CONF_UUID,
     DOMAIN,
-    SENSITIVE_DP71_PRODUCT_IDS,
 )
 from .devices import TuyaBLEData
+from .tuya_ble.tuya_ble import SENSITIVE_DP71_PRODUCT_IDS
 
 TO_REDACT = {
     CONF_ACCESS_ID,
