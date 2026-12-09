@@ -901,7 +901,41 @@ class TuyaBLEDevice:
             self._current_seq_num = 1
 
     async def _ensure_connected(self) -> None:
-        """Ensure connection to device is established."""
+        """Ensure connection to device is established.
+
+        Every failure that leaves this method must leave a reconnect behind
+        when the link is meant to be held. The connect loop schedules one on
+        its regular exit, but an exception raised part-way (for example an
+        AttributeError from a client that dropped mid-handshake; bleak counts
+        AttributeError among its BLEAK_EXCEPTIONS) used to skip that, and
+        _reconnect() then logged "Reconnect failed" with nothing scheduled.
+        The device stayed offline until the next user command or a reload.
+        A Bluetooth stack that is already shut down is the exception: Home
+        Assistant is stopping, so no reconnect is queued then.
+        """
+        try:
+            await self._ensure_connected_once()
+        except asyncio.CancelledError:
+            raise
+        except Exception as ex:
+            if (
+                self._keep_connection
+                and not self._stopped
+                and "Bluetooth is already shutdown" not in str(ex)
+                and not self._reconnect_pending()
+            ):
+                self._schedule_reconnect(self._next_backoff())
+            raise
+
+    def _reconnect_pending(self) -> bool:
+        """Return whether a reconnect other than the running one is queued."""
+        task = self._reconnect_task
+        return (
+            task is not None and not task.done() and task is not asyncio.current_task()
+        )
+
+    async def _ensure_connected_once(self) -> None:
+        """Run one connect cycle (see _ensure_connected)."""
         global global_connect_lock
         if self._stopped:
             return
@@ -1110,7 +1144,14 @@ class TuyaBLEDevice:
                 )
                 return True
             except BLEAK_EXCEPTIONS as ex:
-                if attempt < NOTIFY_ATTEMPTS and self._client.is_connected:
+                # The disconnect callback clears self._client, so the link
+                # may be gone by the time we get here.
+                client = self._client
+                if (
+                    attempt < NOTIFY_ATTEMPTS
+                    and client is not None
+                    and client.is_connected
+                ):
                     _LOGGER.warning(
                         "%s: starting notifications failed (attempt %s/%s, retrying): %s",
                         self.address,
