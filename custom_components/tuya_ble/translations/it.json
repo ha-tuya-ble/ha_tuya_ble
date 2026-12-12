@@ -148,6 +148,9 @@
             },
             "clear_zones": {
                 "name": "Cancella zone"
+            },
+            "refresh_status": {
+                "name": "Aggiorna stato"
             }
         },
         "event": {
