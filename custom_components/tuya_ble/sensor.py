@@ -672,6 +672,23 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     ),
     "jtmspro": TuyaBLECategorySensorMapping(
         products={
+            "6fibxtph": [  # Primebras Athenas Lock
+                TuyaBLEAlarmLockStateMapping(dp_id=21),
+                TuyaBLEBatteryMapping(dp_id=8),
+                TuyaBLESensorMapping(
+                    dp_id=40,
+                    description=SensorEntityDescription(
+                        key="lock_door_status",
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        device_class=SensorDeviceClass.ENUM,
+                        options=[
+                            "door_status_unknown",
+                            "door_status_open",
+                            "door_status_closed",
+                        ],
+                    ),
+                ),
+            ],
             "2hmqh0ty": [  # EL605A Knob Lock
                 TuyaBLEBatteryMapping(dp_id=8),
             ],

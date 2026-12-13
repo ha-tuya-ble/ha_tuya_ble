@@ -70,6 +70,7 @@ BLEAK_EXCEPTIONS = (*BLEAK_RETRY_EXCEPTIONS, OSError)
 
 FD50_DEVICE_INFO_PRODUCT_IDS = frozenset(
     {
+        "6fibxtph",  # Primebras Athenas Lock
         "jntxv3q4",
         "9hdajpiw",
         "2hmqh0ty",
@@ -97,6 +98,7 @@ DEVICE_INFO_PAYLOAD_F4_PRODUCT_IDS = frozenset({"dappsdq4"})
 # derivation.
 LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
     {
+        "6fibxtph",  # Primebras Athenas Lock
         "qcrilcpr",
         "y2yaegze",
         "mknd4lci",
