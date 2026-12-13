@@ -498,6 +498,11 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
     ),
     "jtmspro": TuyaBLECategoryInfo(
         products={
+            "6fibxtph": TuyaBLEProductInfo(
+                name="Primebras Athenas Lock",
+                manufacturer="Primebras",
+                lock=1,
+            ),
             **dict.fromkeys(
                 [
                     "y2yaegze",
