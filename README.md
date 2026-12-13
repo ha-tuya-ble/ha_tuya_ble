@@ -25,6 +25,11 @@ Place the `custom_components` folder in your configuration directory (or add its
 
 After adding to Home Assistant integration should discover all supported Bluetooth devices, or you can add discoverable devices manually.
 
+Held BLE links are checked after 30 seconds without datapoint reports. Lost links
+normally have a ten-minute grace period before entities become unavailable;
+exceptions are noted in the device documentation. The idle disconnect delay
+applies only when **Keep BLE connection open** is disabled.
+
 The integration works locally, but connection to Tuya BLE device requires device ID and encryption key from Tuya IOT cloud. It could be obtained using the same credentials as in the previous official Tuya integration. To obtain the credentials, please refer to official Tuya integration [documentation](https://web.archive.org/web/20231228044831/https://www.home-assistant.io/integrations/tuya/) [[1]](https://github.com/home-assistant/home-assistant.io/blob/a4e6d4819f1db584cc66ba2082508d3978f83f7e/source/_integrations/tuya.markdown)
 
 Newer protocol-v2 devices require a matching 16-character `localKey` and
@@ -132,6 +137,13 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Soil Thermo-Hygrometer</td>
       <td><code>tv6peegl</code></td>
       <td>—</td>
+    </tr>
+    <tr>
+      <td><strong>Meat thermometers</strong></td>
+      <td><code>swtz</code></td>
+      <td><a href="docs/devices/bth08.md">BTH08 Smart Meat Thermometer</a></td>
+      <td><code>o3nnpkat</code></td>
+      <td>Six probes with target temperatures, countdown controls and per-probe alarms; battery status, temperature unit and a Silence alarm button.</td>
     </tr>
     <tr>
       <td><strong>CO2 sensors</strong></td>

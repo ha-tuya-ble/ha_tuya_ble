@@ -272,3 +272,43 @@ async def test_button_fixed_enum_value(hass: HomeAssistant) -> None:
         entity.press()
         await hass.async_block_till_done()
         assert device.datapoints[107].value is True
+
+
+async def test_bth08_silence_alarm_writes_false_on_every_press(
+    hass: HomeAssistant,
+) -> None:
+    """The alarm command sends a fixed false even if the cached value is false."""
+    from bleak.backends.device import BLEDevice
+
+    from custom_components.tuya_ble.button import mapping as button_mapping
+    from custom_components.tuya_ble.devices import (
+        TuyaBLECoordinator,
+        TuyaBLEProductInfo,
+    )
+    from custom_components.tuya_ble.tuya_ble import TuyaBLEDevice
+
+    device = TuyaBLEDevice(
+        Mock(), BLEDevice("11:22:33:44:55:66", "BTH08", {}, rssi=-50)
+    )
+    device._device_info = Mock(product_id="o3nnpkat")
+    device._send_datapoints = AsyncMock()
+    coordinator = TuyaBLECoordinator(hass, device)
+    entity = TuyaBLEButton(
+        hass,
+        coordinator,
+        device,
+        TuyaBLEProductInfo("BTH08"),
+        button_mapping["swtz"].products["o3nnpkat"][0],
+    )
+    try:
+        for press_count in (1, 2):
+            entity.press()
+            await hass.async_block_till_done()
+
+            device._send_datapoints.assert_awaited_with([44])
+            assert device._send_datapoints.await_count == press_count
+            datapoint = device.datapoints[44]
+            assert datapoint.type is TuyaBLEDataPointType.DT_BOOL
+            assert datapoint.value is False
+    finally:
+        await coordinator.async_shutdown()

@@ -45,7 +45,7 @@ async def motor() -> TuyaBLEDevice:
             status_range=[],
         )
     )
-    device = TuyaBLEDevice(manager, BLEDevice("11:22:33:44:55:66", "Blind", {}))
+    device = TuyaBLEDevice(manager, BLEDevice("11:22:33:44:55:66", "Blind", {}, rssi=-50))
     assert await device._update_device_info()
     device._send_datapoints = AsyncMock()
     return device

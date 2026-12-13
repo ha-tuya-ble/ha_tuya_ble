@@ -104,6 +104,42 @@
             },
             "machine_cover": {
                 "name": "Cover"
+            },
+            "probe_1_countdown_alarm": {
+                "name": "Probe 1 countdown alarm"
+            },
+            "probe_2_countdown_alarm": {
+                "name": "Probe 2 countdown alarm"
+            },
+            "probe_3_countdown_alarm": {
+                "name": "Probe 3 countdown alarm"
+            },
+            "probe_4_countdown_alarm": {
+                "name": "Probe 4 countdown alarm"
+            },
+            "probe_5_countdown_alarm": {
+                "name": "Probe 5 countdown alarm"
+            },
+            "probe_6_countdown_alarm": {
+                "name": "Probe 6 countdown alarm"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Probe 1 target temperature alarm"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Probe 2 target temperature alarm"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Probe 3 target temperature alarm"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Probe 4 target temperature alarm"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Probe 5 target temperature alarm"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Probe 6 target temperature alarm"
             }
         },
         "button": {
@@ -148,6 +184,9 @@
             },
             "clear_zones": {
                 "name": "Clear zones"
+            },
+            "silence_alarm": {
+                "name": "Silence alarm"
             }
         },
         "event": {
@@ -223,6 +262,42 @@
             },
             "off_delay": {
                 "name": "Light off delay"
+            },
+            "probe_1_target_temperature": {
+                "name": "Probe 1 target temperature"
+            },
+            "probe_2_target_temperature": {
+                "name": "Probe 2 target temperature"
+            },
+            "probe_3_target_temperature": {
+                "name": "Probe 3 target temperature"
+            },
+            "probe_4_target_temperature": {
+                "name": "Probe 4 target temperature"
+            },
+            "probe_5_target_temperature": {
+                "name": "Probe 5 target temperature"
+            },
+            "probe_6_target_temperature": {
+                "name": "Probe 6 target temperature"
+            },
+            "probe_1_countdown": {
+                "name": "Probe 1 countdown"
+            },
+            "probe_2_countdown": {
+                "name": "Probe 2 countdown"
+            },
+            "probe_3_countdown": {
+                "name": "Probe 3 countdown"
+            },
+            "probe_4_countdown": {
+                "name": "Probe 4 countdown"
+            },
+            "probe_5_countdown": {
+                "name": "Probe 5 countdown"
+            },
+            "probe_6_countdown": {
+                "name": "Probe 6 countdown"
             }
         },
         "select": {
@@ -462,7 +537,10 @@
                     "high": "High",
                     "low": "Low",
                     "middle": "Medium",
-                    "normal": "Normal"
+                    "normal": "Normal",
+                    "idle": "Idle",
+                    "charging": "Charging",
+                    "low_battery": "Low battery"
                 }
             },
             "carbon_dioxide": {
@@ -699,6 +777,24 @@
                 "state": {
                     "heating": "Heating"
                 }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "Probe 1"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "Probe 2"
+            },
+            "bth08_probe_3_temperature": {
+                "name": "Probe 3"
+            },
+            "bth08_probe_4_temperature": {
+                "name": "Probe 4"
+            },
+            "bth08_probe_5_temperature": {
+                "name": "Probe 5"
+            },
+            "bth08_probe_6_temperature": {
+                "name": "Probe 6"
             },
             "seat_temperature": {
                 "name": "Seat temperature"

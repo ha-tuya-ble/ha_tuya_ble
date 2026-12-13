@@ -104,6 +104,42 @@
             },
             "machine_cover": {
                 "name": "Capot"
+            },
+            "probe_1_countdown_alarm": {
+                "name": "Alarme du compte à rebours de la sonde 1"
+            },
+            "probe_2_countdown_alarm": {
+                "name": "Alarme du compte à rebours de la sonde 2"
+            },
+            "probe_3_countdown_alarm": {
+                "name": "Alarme du compte à rebours de la sonde 3"
+            },
+            "probe_4_countdown_alarm": {
+                "name": "Alarme du compte à rebours de la sonde 4"
+            },
+            "probe_5_countdown_alarm": {
+                "name": "Alarme du compte à rebours de la sonde 5"
+            },
+            "probe_6_countdown_alarm": {
+                "name": "Alarme du compte à rebours de la sonde 6"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 1"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 2"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 3"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 4"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 5"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Alarme de température cible de la sonde 6"
             }
         },
         "button": {
@@ -148,6 +184,9 @@
             },
             "clear_zones": {
                 "name": "Effacer les zones"
+            },
+            "silence_alarm": {
+                "name": "Couper le son de l’alarme"
             }
         },
         "event": {
@@ -223,6 +262,42 @@
             },
             "off_delay": {
                 "name": "Délai d'extinction"
+            },
+            "probe_1_target_temperature": {
+                "name": "Température cible de la sonde 1"
+            },
+            "probe_1_countdown": {
+                "name": "Compte à rebours de la sonde 1"
+            },
+            "probe_2_target_temperature": {
+                "name": "Température cible de la sonde 2"
+            },
+            "probe_2_countdown": {
+                "name": "Compte à rebours de la sonde 2"
+            },
+            "probe_3_target_temperature": {
+                "name": "Température cible de la sonde 3"
+            },
+            "probe_3_countdown": {
+                "name": "Compte à rebours de la sonde 3"
+            },
+            "probe_4_target_temperature": {
+                "name": "Température cible de la sonde 4"
+            },
+            "probe_4_countdown": {
+                "name": "Compte à rebours de la sonde 4"
+            },
+            "probe_5_target_temperature": {
+                "name": "Température cible de la sonde 5"
+            },
+            "probe_5_countdown": {
+                "name": "Compte à rebours de la sonde 5"
+            },
+            "probe_6_target_temperature": {
+                "name": "Température cible de la sonde 6"
+            },
+            "probe_6_countdown": {
+                "name": "Compte à rebours de la sonde 6"
             }
         },
         "select": {
@@ -462,7 +537,10 @@
                     "high": "Haut",
                     "low": "Bas",
                     "middle": "Moyen",
-                    "normal": "Normal"
+                    "normal": "Normal",
+                    "idle": "Au repos",
+                    "charging": "En charge",
+                    "low_battery": "Batterie faible"
                 }
             },
             "carbon_dioxide": {
@@ -699,6 +777,24 @@
                 "state": {
                     "heating": "Chauffe"
                 }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "Température de la sonde 1"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "Température de la sonde 2"
+            },
+            "bth08_probe_3_temperature": {
+                "name": "Température de la sonde 3"
+            },
+            "bth08_probe_4_temperature": {
+                "name": "Température de la sonde 4"
+            },
+            "bth08_probe_5_temperature": {
+                "name": "Température de la sonde 5"
+            },
+            "bth08_probe_6_temperature": {
+                "name": "Température de la sonde 6"
             },
             "seat_temperature": {
                 "name": "Température du siège"

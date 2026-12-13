@@ -104,6 +104,42 @@
             },
             "machine_cover": {
                 "name": "上盖"
+            },
+            "probe_1_countdown_alarm": {
+                "name": "探针 1 倒计时报警"
+            },
+            "probe_2_countdown_alarm": {
+                "name": "探针 2 倒计时报警"
+            },
+            "probe_3_countdown_alarm": {
+                "name": "探针 3 倒计时报警"
+            },
+            "probe_4_countdown_alarm": {
+                "name": "探针 4 倒计时报警"
+            },
+            "probe_5_countdown_alarm": {
+                "name": "探针 5 倒计时报警"
+            },
+            "probe_6_countdown_alarm": {
+                "name": "探针 6 倒计时报警"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "探针 1 目标温度报警"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "探针 2 目标温度报警"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "探针 3 目标温度报警"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "探针 4 目标温度报警"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "探针 5 目标温度报警"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "探针 6 目标温度报警"
             }
         },
         "button": {
@@ -148,6 +184,9 @@
             },
             "clear_zones": {
                 "name": "清除分区"
+            },
+            "silence_alarm": {
+                "name": "消除警报"
             }
         },
         "event": {
@@ -223,6 +262,42 @@
             },
             "off_delay": {
                 "name": "延时关灯"
+            },
+            "probe_1_target_temperature": {
+                "name": "探针 1 目标温度"
+            },
+            "probe_1_countdown": {
+                "name": "探针 1 倒计时"
+            },
+            "probe_2_target_temperature": {
+                "name": "探针 2 目标温度"
+            },
+            "probe_2_countdown": {
+                "name": "探针 2 倒计时"
+            },
+            "probe_3_target_temperature": {
+                "name": "探针 3 目标温度"
+            },
+            "probe_3_countdown": {
+                "name": "探针 3 倒计时"
+            },
+            "probe_4_target_temperature": {
+                "name": "探针 4 目标温度"
+            },
+            "probe_4_countdown": {
+                "name": "探针 4 倒计时"
+            },
+            "probe_5_target_temperature": {
+                "name": "探针 5 目标温度"
+            },
+            "probe_5_countdown": {
+                "name": "探针 5 倒计时"
+            },
+            "probe_6_target_temperature": {
+                "name": "探针 6 目标温度"
+            },
+            "probe_6_countdown": {
+                "name": "探针 6 倒计时"
             }
         },
         "select": {
@@ -444,7 +519,10 @@
                     "high": "高",
                     "low": "低",
                     "middle": "中",
-                    "normal": "正常"
+                    "normal": "正常",
+                    "idle": "空闲",
+                    "charging": "正在充电",
+                    "low_battery": "电量低"
                 }
             },
             "carbon_dioxide": {
@@ -681,6 +759,24 @@
                 "state": {
                     "heating": "加热中"
                 }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "探针 1 温度"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "探针 2 温度"
+            },
+            "bth08_probe_3_temperature": {
+                "name": "探针 3 温度"
+            },
+            "bth08_probe_4_temperature": {
+                "name": "探针 4 温度"
+            },
+            "bth08_probe_5_temperature": {
+                "name": "探针 5 温度"
+            },
+            "bth08_probe_6_temperature": {
+                "name": "探针 6 温度"
             }
         },
         "switch": {

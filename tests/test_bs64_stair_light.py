@@ -36,7 +36,7 @@ async def _setup_stair_light(
     entry.add_to_hass(hass)
 
     manager = HASSTuyaBLEDeviceManager(hass, entry.options.copy())
-    device = TuyaBLEDevice(manager, BLEDevice("11:22:33:44:55:66", "BS64", {}))
+    device = TuyaBLEDevice(manager, BLEDevice("11:22:33:44:55:66", "BS64", {}, rssi=-50))
     device._device_info = TuyaBLEDeviceCredentials(
         uuid="uuid123",
         local_key="0123456789abcdef",

@@ -17,7 +17,7 @@ from custom_components.tuya_ble.tuya_ble.manager import TuyaBLEDeviceCredentials
 
 
 def _create_mock_ble_device() -> BLEDevice:
-    return BLEDevice(name="MockTuyaDevice", address="00:11:22:33:44:55", details=None)
+    return BLEDevice(name="MockTuyaDevice", address="00:11:22:33:44:55", details=None, rssi=-50)
 
 
 @pytest.mark.asyncio
@@ -71,6 +71,7 @@ async def test_successful_connection_resets_backoff():
 
     mock_client = AsyncMock()
     mock_client.is_connected = True
+    mock_client.services = MagicMock()
     mock_client.services.get_characteristic.return_value = MagicMock()
 
     # _ensure_connected sets _is_paired = True when FUN_SENDER_PAIR response succeeds.

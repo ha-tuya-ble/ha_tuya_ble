@@ -104,6 +104,42 @@
             },
             "machine_cover": {
                 "name": "Tampa"
+            },
+            "probe_1_countdown_alarm": {
+                "name": "Alarme de contagem regressiva da sonda 1"
+            },
+            "probe_2_countdown_alarm": {
+                "name": "Alarme de contagem regressiva da sonda 2"
+            },
+            "probe_3_countdown_alarm": {
+                "name": "Alarme de contagem regressiva da sonda 3"
+            },
+            "probe_4_countdown_alarm": {
+                "name": "Alarme de contagem regressiva da sonda 4"
+            },
+            "probe_5_countdown_alarm": {
+                "name": "Alarme de contagem regressiva da sonda 5"
+            },
+            "probe_6_countdown_alarm": {
+                "name": "Alarme de contagem regressiva da sonda 6"
+            },
+            "probe_1_target_temperature_alarm": {
+                "name": "Alarme de temperatura alvo da sonda 1"
+            },
+            "probe_2_target_temperature_alarm": {
+                "name": "Alarme de temperatura alvo da sonda 2"
+            },
+            "probe_3_target_temperature_alarm": {
+                "name": "Alarme de temperatura alvo da sonda 3"
+            },
+            "probe_4_target_temperature_alarm": {
+                "name": "Alarme de temperatura alvo da sonda 4"
+            },
+            "probe_5_target_temperature_alarm": {
+                "name": "Alarme de temperatura alvo da sonda 5"
+            },
+            "probe_6_target_temperature_alarm": {
+                "name": "Alarme de temperatura alvo da sonda 6"
             }
         },
         "button": {
@@ -148,6 +184,9 @@
             },
             "clear_zones": {
                 "name": "Limpar zonas"
+            },
+            "silence_alarm": {
+                "name": "Silenciar alarme"
             }
         },
         "event": {
@@ -223,6 +262,42 @@
             },
             "off_delay": {
                 "name": "Atraso para desligar"
+            },
+            "probe_1_target_temperature": {
+                "name": "Temperatura alvo da sonda 1"
+            },
+            "probe_1_countdown": {
+                "name": "Contagem regressiva da sonda 1"
+            },
+            "probe_2_target_temperature": {
+                "name": "Temperatura alvo da sonda 2"
+            },
+            "probe_2_countdown": {
+                "name": "Contagem regressiva da sonda 2"
+            },
+            "probe_3_target_temperature": {
+                "name": "Temperatura alvo da sonda 3"
+            },
+            "probe_3_countdown": {
+                "name": "Contagem regressiva da sonda 3"
+            },
+            "probe_4_target_temperature": {
+                "name": "Temperatura alvo da sonda 4"
+            },
+            "probe_4_countdown": {
+                "name": "Contagem regressiva da sonda 4"
+            },
+            "probe_5_target_temperature": {
+                "name": "Temperatura alvo da sonda 5"
+            },
+            "probe_5_countdown": {
+                "name": "Contagem regressiva da sonda 5"
+            },
+            "probe_6_target_temperature": {
+                "name": "Temperatura alvo da sonda 6"
+            },
+            "probe_6_countdown": {
+                "name": "Contagem regressiva da sonda 6"
             }
         },
         "select": {
@@ -444,7 +519,10 @@
                     "high": "Alto",
                     "low": "Baixo",
                     "middle": "Médio",
-                    "normal": "Normal"
+                    "normal": "Normal",
+                    "idle": "Inativa",
+                    "charging": "Carregando",
+                    "low_battery": "Bateria fraca"
                 }
             },
             "carbon_dioxide": {
@@ -681,6 +759,24 @@
                 "state": {
                     "heating": "Aquecendo"
                 }
+            },
+            "bth08_probe_1_temperature": {
+                "name": "Temperatura da sonda 1"
+            },
+            "bth08_probe_2_temperature": {
+                "name": "Temperatura da sonda 2"
+            },
+            "bth08_probe_3_temperature": {
+                "name": "Temperatura da sonda 3"
+            },
+            "bth08_probe_4_temperature": {
+                "name": "Temperatura da sonda 4"
+            },
+            "bth08_probe_5_temperature": {
+                "name": "Temperatura da sonda 5"
+            },
+            "bth08_probe_6_temperature": {
+                "name": "Temperatura da sonda 6"
             }
         },
         "switch": {

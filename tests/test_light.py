@@ -134,7 +134,7 @@ async def test_light_color_temp_kelvin(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
 
     manager = HASSTuyaBLEDeviceManager(hass, entry.options.copy())
-    device = TuyaBLEDevice(manager, BLEDevice("11:22:33", "bob", {}))
+    device = TuyaBLEDevice(manager, BLEDevice("11:22:33", "bob", {}, rssi=-50))
     device._send_datapoints = AsyncMock()
     product_info = TuyaBLEProductInfo("Fake Light Product")
     coordinator = TuyaBLECoordinator(hass, device)
