@@ -420,6 +420,13 @@
                     "37": "37 °C",
                     "40": "40 °C"
                 }
+            },
+            "suction": {
+                "name": "Suction",
+                "state": {
+                    "strong": "Strong",
+                    "normal": "Normal"
+                }
             }
         },
         "sensor": {
@@ -708,6 +715,9 @@
             },
             "water_temperature": {
                 "name": "Water temperature"
+            },
+            "clean_time": {
+                "name": "Cleaning time"
             }
         },
         "switch": {
@@ -809,6 +819,9 @@
             },
             "auto_lid": {
                 "name": "Automatic lid"
+            },
+            "skimmer_cleaning": {
+                "name": "Cleaning"
             }
         },
         "text": {

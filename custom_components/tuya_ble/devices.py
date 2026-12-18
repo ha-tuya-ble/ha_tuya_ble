@@ -850,6 +850,13 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
             ),
         }
     ),
+    "ycjqr": TuyaBLECategoryInfo(
+        products={
+            "etyv1vi5": TuyaBLEProductInfo(
+                name="Pool Skimmer V1T",
+            ),
+        },
+    ),
     "ccjqr": TuyaBLECategoryInfo(
         products={
             "pnxl0r3l": TuyaBLEProductInfo(
