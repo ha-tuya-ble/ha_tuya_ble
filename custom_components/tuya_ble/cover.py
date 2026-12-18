@@ -11,6 +11,7 @@ import logging
 from typing import Any
 
 from homeassistant.components.cover import (
+    CoverDeviceClass,
     CoverEntityDescription,
     CoverEntityFeature,
     CoverEntity,
@@ -57,6 +58,7 @@ class TuyaBLECoverMapping:
     # Swap open/close commands, position and reported direction for motors
     # that use the opposite convention.
     cover_inverted: bool = False
+    cover_state_dp_type: TuyaBLEDataPointType = TuyaBLEDataPointType.DT_VALUE
 
 
 @dataclass
@@ -148,6 +150,18 @@ mapping: dict[str, TuyaBLECategoryCoverMapping] = {
                     cover_position_set_dp=2,
                     cover_position_dp_id=3,
                     cover_tilt_dp_id=101,
+                )
+            ],
+            "dmpnppa5": [
+                TuyaBLECoverMapping(
+                    description=CoverEntityDescription(
+                        key="ble_blind_controller",
+                        device_class=CoverDeviceClass.SHADE,
+                    ),
+                    cover_state_dp_id=1,
+                    cover_state_dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    cover_position_set_dp=2,
+                    cover_position_dp_id=3,
                 )
             ],
             "ousymtkt": [
@@ -347,7 +361,7 @@ class TuyaBLECover(TuyaBLEEntity, CoverEntity):
             device_state = self._to_device_state(state)
             datapoint = self._device.datapoints.get_or_create(
                 self._mapping.cover_state_dp_id,
-                TuyaBLEDataPointType.DT_VALUE,
+                self._mapping.cover_state_dp_type,
                 device_state.value,
             )
             if datapoint:

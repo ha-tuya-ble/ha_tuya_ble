@@ -272,3 +272,125 @@ async def test_button_fixed_enum_value(hass: HomeAssistant) -> None:
         entity.press()
         await hass.async_block_till_done()
         assert device.datapoints[107].value is True
+
+
+async def _setup_refresh_button(hass: HomeAssistant):
+    """Create a refresh status button on a mocked device."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.tuya_ble.const import DOMAIN
+    from custom_components.tuya_ble.cloud import HASSTuyaBLEDeviceManager
+    from custom_components.tuya_ble.devices import (
+        TuyaBLEDevice,
+        TuyaBLEProductInfo,
+        TuyaBLECoordinator,
+        TuyaBLEData,
+    )
+    from custom_components.tuya_ble.button import TuyaBLERefreshStatusButton
+    from bleak.backends.device import BLEDevice
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            "devices": CONFIG,
+            "address": DEVICE_ADDRESS,
+        },
+        title="Mock TuyaBLE",
+    )
+    entry.add_to_hass(hass)
+
+    ble_device = BLEDevice(name="bob", address="11:22:33", details="", rssi=-50)
+    manager = HASSTuyaBLEDeviceManager(hass, entry.options.copy())
+    device = TuyaBLEDevice(manager, ble_device, keep_connection=False)
+    await device.initialize()
+    product_info = TuyaBLEProductInfo("Fake Product", lock=1)
+
+    device._send_packet = AsyncMock(return_value=True)
+    device._send_datapoints = AsyncMock()
+
+    hass.data.setdefault(DOMAIN, {})
+    coordinator = TuyaBLECoordinator(hass, device)
+    hass.data[DOMAIN][entry.entry_id] = TuyaBLEData(
+        title="Hello",
+        device=device,
+        manager=manager,
+        product=product_info,
+        coordinator=coordinator,
+    )
+
+    entity = TuyaBLERefreshStatusButton(hass, coordinator, device, product_info)
+    entity.async_write_ha_state = Mock()
+    return entry, device, coordinator, entity
+
+
+async def test_refresh_status_button_requests_status(hass: HomeAssistant) -> None:
+    """Pressing the button sends the status request and nothing else."""
+    from homeassistant.helpers.entity import EntityCategory
+    from custom_components.tuya_ble.tuya_ble.const import TuyaBLECode
+
+    _, device, _, entity = await _setup_refresh_button(hass)
+
+    assert entity.entity_description.key == "refresh_status"
+    assert entity.entity_description.entity_category is EntityCategory.DIAGNOSTIC
+    assert entity.unique_id.endswith("-refresh_status")
+
+    # On-demand mode: available once the device has been reached.
+    assert entity.available is False
+    device._last_connected_at = 1.0
+    assert entity.available is True
+
+    await entity.async_press()
+
+    device._send_packet.assert_awaited_once_with(
+        TuyaBLECode.FUN_SENDER_DEVICE_STATUS, bytes()
+    )
+    # A status request must never write a datapoint (no unlock, no settings).
+    device._send_datapoints.assert_not_called()
+
+
+async def test_refresh_status_button_reports_missing_answer(
+    hass: HomeAssistant,
+) -> None:
+    """An unanswered status request is reported instead of ignored."""
+    import pytest
+    from homeassistant.exceptions import HomeAssistantError
+
+    _, device, _, entity = await _setup_refresh_button(hass)
+    device._send_packet = AsyncMock(return_value=False)
+
+    with pytest.raises(HomeAssistantError, match="did not answer"):
+        await entity.async_press()
+
+
+async def test_refresh_status_button_reports_connection_error(
+    hass: HomeAssistant,
+) -> None:
+    """A device that cannot be reached raises a readable error."""
+    import pytest
+    from bleak.exc import BleakError
+    from homeassistant.exceptions import HomeAssistantError
+
+    _, device, _, entity = await _setup_refresh_button(hass)
+    device._send_packet = AsyncMock(side_effect=BleakError("out of range"))
+
+    with pytest.raises(HomeAssistantError, match="BleakError"):
+        await entity.async_press()
+
+
+async def test_refresh_status_button_is_added_for_every_device(
+    hass: HomeAssistant,
+) -> None:
+    """The button is set up even for devices without any button mapping."""
+    from custom_components.tuya_ble.button import (
+        TuyaBLERefreshStatusButton,
+        async_setup_entry,
+        get_mapping_by_device,
+    )
+
+    entry, device, _, _ = await _setup_refresh_button(hass)
+    assert get_mapping_by_device(device) == []
+
+    added = []
+    await async_setup_entry(hass, entry, added.extend)
+
+    assert len(added) == 1
+    assert isinstance(added[0], TuyaBLERefreshStatusButton)

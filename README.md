@@ -356,8 +356,8 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>—</td>
     </tr>
     <tr>
-      <td rowspan="7"><strong>Covers</strong></td>
-      <td rowspan="7"><code>cl</code></td>
+      <td rowspan="8"><strong>Covers</strong></td>
+      <td rowspan="8"><code>cl</code></td>
       <td>Moes Roller Blind Motor</td>
       <td><code>4pbr8eig</code></td>
       <td>—</td>
@@ -391,6 +391,11 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>AOK AM24 Venetian Blinds Motor</td>
       <td><code>dy4dh1q0</code></td>
       <td>Experimental.</td>
+    </tr>
+    <tr>
+      <td>A-OK AM25A Roller Blind Motor</td>
+      <td><code>dmpnppa5</code></td>
+      <td>Open, close, stop, percentage positioning, battery level, motor direction and continuous or micro-adjust running mode. Uses legacy BLE key derivation.</td>
     </tr>
     <tr>
       <td>Roller Blind Robot RSH-MC27</td>
@@ -522,6 +527,13 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Lidl GRILLMEISTER Grill Thermometer GTGT 2.4 A2 (BBQ-SHUNKANG)</td>
       <td><code>3rzngbyy</code></td>
       <td>Two probe temperatures and battery. An unplugged probe reads 0 °C.</td>
+    </tr>
+    <tr>
+      <td><strong>Smart toilets</strong></td>
+      <td><code>mt</code></td>
+      <td>TopToilet Luxe Silver Connect V2 (any <code>mt</code> product uses the same mapping)</td>
+      <td><code>axcgw2ox</code></td>
+      <td>Power, night light, deodorization, economy mode, automatic lid; seat temperature level (off, low, medium, high), water temperature level (off, 33, 37, 40 °C) and current temperatures. Legacy key derivation. Experimental</td>
     </tr>
   </tbody>
 </table>

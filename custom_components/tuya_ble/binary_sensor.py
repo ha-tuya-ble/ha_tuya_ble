@@ -290,6 +290,14 @@ mapping: dict[str, TuyaBLECategoryBinarySensorMapping] = {
     ),
     "jtmspro": TuyaBLECategoryBinarySensorMapping(
         products={
+            "6fibxtph": [  # Primebras Athenas Lock
+                TuyaBLEBinarySensorMapping(
+                    dp_id=47,
+                    description=BinarySensorEntityDescription(
+                        key="lock_motor_state",
+                    ),
+                ),
+            ],
             "djrqe0q6": [  # Smart Lock C-014S
                 TuyaBLEBinarySensorMapping(
                     dp_id=47,

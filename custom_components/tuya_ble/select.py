@@ -124,6 +124,32 @@ class TuyaBLETemperatureUnitMapping(TuyaBLESelectMapping):
 
 
 mapping: dict[str, TuyaBLECategorySelectMapping] = {
+    "cl": TuyaBLECategorySelectMapping(
+        products={
+            "dmpnppa5": [
+                TuyaBLESelectMapping(
+                    dp_id=5,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="cover_motor_direction",
+                        icon="mdi:swap-vertical",
+                        entity_category=EntityCategory.CONFIG,
+                        options=["forward", "back"],
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=103,
+                    dp_type=TuyaBLEDataPointType.DT_ENUM,
+                    description=SelectEntityDescription(
+                        key="cover_running_mode",
+                        icon="mdi:tune",
+                        entity_category=EntityCategory.CONFIG,
+                        options=["continuous", "micro_adjust"],
+                    ),
+                ),
+            ],
+        },
+    ),
     "qn": TuyaBLECategorySelectMapping(
         products={
             "vmdizama": [  # Parking diesel heater
@@ -540,6 +566,33 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
     ),
     "jtmspro": TuyaBLECategorySelectMapping(
         products={
+            "6fibxtph": [  # Primebras Athenas Lock
+                TuyaBLESelectMapping(
+                    dp_id=31,
+                    description=SelectEntityDescription(
+                        key="beep_volume",
+                        options=[
+                            "mute",
+                            "low",
+                            "normal",
+                            "high",
+                        ],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=28,
+                    description=SelectEntityDescription(
+                        key="language",
+                        icon="mdi:translate",
+                        options=[
+                            "chinese_simplified",
+                            "english",
+                        ],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+            ],
             "djrqe0q6": [  # Smart Lock C-014S
                 TuyaBLESelectMapping(
                     dp_id=31,
@@ -959,6 +1012,27 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
                 ),
             ],
         },
+    ),
+    "mt": TuyaBLECategorySelectMapping(
+        products={},
+        mapping=[  # Smart toilet / bidet seat
+            TuyaBLESelectMapping(
+                dp_id=111,
+                description=SelectEntityDescription(
+                    key="seat_temperature_level",
+                    icon="mdi:thermometer",
+                    options=["normal", "33", "37", "40"],
+                ),
+            ),
+            TuyaBLESelectMapping(
+                dp_id=113,
+                description=SelectEntityDescription(
+                    key="water_temperature_level",
+                    icon="mdi:water-thermometer",
+                    options=["normal", "33", "37", "40"],
+                ),
+            ),
+        ],
     ),
 }
 

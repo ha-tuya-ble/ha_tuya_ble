@@ -152,6 +152,9 @@
             },
             "clear_zones": {
                 "name": "Borrar zonas"
+            },
+            "refresh_status": {
+                "name": "Actualizar estado"
             }
         },
         "event": {
@@ -230,6 +233,20 @@
             }
         },
         "select": {
+            "cover_motor_direction": {
+                "name": "Dirección del motor",
+                "state": {
+                    "forward": "Normal",
+                    "back": "Inversa"
+                }
+            },
+            "cover_running_mode": {
+                "name": "Modo de funcionamiento del motor",
+                "state": {
+                    "continuous": "Funcionamiento continuo",
+                    "micro_adjust": "Ajuste fino"
+                }
+            },
             "beep_volume": {
                 "name": "Volumen de la cerradura",
                 "state": {
