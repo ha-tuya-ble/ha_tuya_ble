@@ -148,6 +148,9 @@
             },
             "clear_zones": {
                 "name": "Effacer les zones"
+            },
+            "refresh_status": {
+                "name": "Actualiser l'état"
             }
         },
         "event": {

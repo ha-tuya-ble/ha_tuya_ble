@@ -148,6 +148,9 @@
             },
             "clear_zones": {
                 "name": "Clear zones"
+            },
+            "refresh_status": {
+                "name": "Refresh status"
             }
         },
         "event": {

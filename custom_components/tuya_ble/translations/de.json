@@ -148,6 +148,9 @@
             },
             "clear_zones": {
                 "name": "Zonen löschen"
+            },
+            "refresh_status": {
+                "name": "Status abfragen"
             }
         },
         "event": {

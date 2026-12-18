@@ -446,9 +446,14 @@ class TuyaBLEDevice:
             TuyaBLECode.FUN_SENDER_PAIR, self._build_pairing_request()
         )
 
-    async def update(self) -> None:
+    async def update(self) -> bool:
+        """Ask the device to report all of its datapoints.
+
+        Return whether the device acknowledged the request. The datapoints
+        themselves arrive separately and reach the registered callbacks.
+        """
         _LOGGER.debug("%s: Updating", self.address)
-        await self._send_packet(TuyaBLECode.FUN_SENDER_DEVICE_STATUS, bytes())
+        return await self._send_packet(TuyaBLECode.FUN_SENDER_DEVICE_STATUS, bytes())
 
     async def _update_device_info(self) -> bool:
         if self._device_info is None:
@@ -1320,15 +1325,22 @@ class TuyaBLEDevice:
         data: bytes,
         wait_for_response: bool = True,
         # retry: int | None = None,
-    ) -> None:
-        """Send packet to device and optional read response."""
+    ) -> bool:
+        """Send packet to device and optional read response.
+
+        Return False when the device is stopped or an awaited response did
+        not arrive in time.
+        """
         if self._stopped:
-            return
+            return False
         await self._ensure_connected()
         if self._stopped:
-            return
-        await self._send_packet_while_connected(code, data, 0, wait_for_response)
+            return False
+        result = await self._send_packet_while_connected(
+            code, data, 0, wait_for_response
+        )
         self._touch()
+        return result
 
     async def _send_response(
         self,

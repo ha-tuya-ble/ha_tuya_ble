@@ -148,6 +148,9 @@
             },
             "clear_zones": {
                 "name": "清除分区"
+            },
+            "refresh_status": {
+                "name": "刷新状态"
             }
         },
         "event": {
