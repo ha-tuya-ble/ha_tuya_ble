@@ -71,6 +71,7 @@ BLEAK_EXCEPTIONS = (*BLEAK_RETRY_EXCEPTIONS, OSError)
 
 FD50_DEVICE_INFO_PRODUCT_IDS = frozenset(
     {
+        "6fibxtph",  # Primebras Athenas Lock
         "jntxv3q4",
         "9hdajpiw",
         "2hmqh0ty",
@@ -98,6 +99,7 @@ DEVICE_INFO_PAYLOAD_F4_PRODUCT_IDS = frozenset({"dappsdq4"})
 # derivation.
 LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
     {
+        "6fibxtph",  # Primebras Athenas Lock
         "qcrilcpr",
         "y2yaegze",
         "mknd4lci",
@@ -107,9 +109,14 @@ LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
         "vllfabvs",
         "z5ztlw3k",
         "tkbdvrzr",
+        "axcgw2ox",  # smart toilet seat (category mt), silent with the v2 login key
         "dy4dh1q0",
+        "dmpnppa5",  # A-OK AM25A, standard A201 framing with classic keys
     }
 )
+
+# Products whose DP 71 carries a secret (unlock check value): never log its value.
+SENSITIVE_DP71_PRODUCT_IDS = frozenset({"dappsdq4", "y2yaegze"})
 
 
 # @dataclass
@@ -455,9 +462,14 @@ class TuyaBLEDevice:
             TuyaBLECode.FUN_SENDER_PAIR, self._build_pairing_request()
         )
 
-    async def update(self) -> None:
+    async def update(self) -> bool:
+        """Ask the device to report all of its datapoints.
+
+        Return whether the device acknowledged the request. The datapoints
+        themselves arrive separately and reach the registered callbacks.
+        """
         _LOGGER.debug("%s: Updating", self.address)
-        await self._send_packet(TuyaBLECode.FUN_SENDER_DEVICE_STATUS, bytes())
+        return await self._send_packet(TuyaBLECode.FUN_SENDER_DEVICE_STATUS, bytes())
 
     async def _update_device_info(self) -> bool:
         if self._device_info is None:
@@ -910,7 +922,41 @@ class TuyaBLEDevice:
             self._current_seq_num = 1
 
     async def _ensure_connected(self) -> None:
-        """Ensure connection to device is established."""
+        """Ensure connection to device is established.
+
+        Every failure that leaves this method must leave a reconnect behind
+        when the link is meant to be held. The connect loop schedules one on
+        its regular exit, but an exception raised part-way (for example an
+        AttributeError from a client that dropped mid-handshake; bleak counts
+        AttributeError among its BLEAK_EXCEPTIONS) used to skip that, and
+        _reconnect() then logged "Reconnect failed" with nothing scheduled.
+        The device stayed offline until the next user command or a reload.
+        A Bluetooth stack that is already shut down is the exception: Home
+        Assistant is stopping, so no reconnect is queued then.
+        """
+        try:
+            await self._ensure_connected_once()
+        except asyncio.CancelledError:
+            raise
+        except Exception as ex:
+            if (
+                self._keep_connection
+                and not self._stopped
+                and "Bluetooth is already shutdown" not in str(ex)
+                and not self._reconnect_pending()
+            ):
+                self._schedule_reconnect(self._next_backoff())
+            raise
+
+    def _reconnect_pending(self) -> bool:
+        """Return whether a reconnect other than the running one is queued."""
+        task = self._reconnect_task
+        return (
+            task is not None and not task.done() and task is not asyncio.current_task()
+        )
+
+    async def _ensure_connected_once(self) -> None:
+        """Run one connect cycle (see _ensure_connected)."""
         global global_connect_lock
         if self._stopped:
             return
@@ -1119,7 +1165,14 @@ class TuyaBLEDevice:
                 )
                 return True
             except BLEAK_EXCEPTIONS as ex:
-                if attempt < NOTIFY_ATTEMPTS and self._client.is_connected:
+                # The disconnect callback clears self._client, so the link
+                # may be gone by the time we get here.
+                client = self._client
+                if (
+                    attempt < NOTIFY_ATTEMPTS
+                    and client is not None
+                    and client.is_connected
+                ):
                     _LOGGER.warning(
                         "%s: starting notifications failed (attempt %s/%s, retrying): %s",
                         self.address,
@@ -1330,17 +1383,21 @@ class TuyaBLEDevice:
         wait_for_response: bool = True,
         # retry: int | None = None,
     ) -> bool:
-        """Send packet to device and optional read response."""
+        """Send packet to device and optional read response.
+
+        Return False when the device is stopped or an awaited response did
+        not arrive in time.
+        """
         if self._stopped:
             return False
         await self._ensure_connected()
         if self._stopped:
             return False
-        accepted = await self._send_packet_while_connected(
+        result = await self._send_packet_while_connected(
             code, data, 0, wait_for_response
         )
         self._touch()
-        return accepted
+        return result
 
     async def _send_response(
         self,

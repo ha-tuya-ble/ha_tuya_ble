@@ -62,7 +62,7 @@ mapping: dict[str, TuyaBLECategoryEventMapping] = {
     "jtmspro": TuyaBLECategoryEventMapping(
         products={
             **dict.fromkeys(
-                ["stugc8dl", "xicdxood", "yfqp0shy", "djrqe0q6"],
+                ["stugc8dl", "xicdxood", "yfqp0shy", "djrqe0q6", "6fibxtph"],
                 [
                     TuyaBLEEventMapping(
                         dp_id=24,

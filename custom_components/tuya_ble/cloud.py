@@ -203,7 +203,8 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
         )
 
         if self._is_login_success(response):
-            _LOGGER.debug("Successful login for %s", data[CONF_USERNAME])
+            # The account name identifies the user; keep it out of the log.
+            _LOGGER.debug("Successful login to Tuya Cloud")
             if add_to_cache:
                 auth_type = data[CONF_AUTH_TYPE]
                 if isinstance(auth_type, AuthType):

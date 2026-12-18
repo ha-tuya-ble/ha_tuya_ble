@@ -672,6 +672,23 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     ),
     "jtmspro": TuyaBLECategorySensorMapping(
         products={
+            "6fibxtph": [  # Primebras Athenas Lock
+                TuyaBLEAlarmLockStateMapping(dp_id=21),
+                TuyaBLEBatteryMapping(dp_id=8),
+                TuyaBLESensorMapping(
+                    dp_id=40,
+                    description=SensorEntityDescription(
+                        key="lock_door_status",
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        device_class=SensorDeviceClass.ENUM,
+                        options=[
+                            "door_status_unknown",
+                            "door_status_open",
+                            "door_status_closed",
+                        ],
+                    ),
+                ),
+            ],
             "2hmqh0ty": [  # EL605A Knob Lock
                 TuyaBLEBatteryMapping(dp_id=8),
             ],
@@ -2471,6 +2488,7 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
             "ousymtkt": [  # Blind Controller
                 TuyaBLEBatteryMapping(dp_id=13),
             ],
+            "dmpnppa5": [TuyaBLEBatteryMapping(dp_id=13)],
             "cq7xquhj": [  # Curtain Robot (rechargeable)
                 TuyaBLEBatteryMapping(dp_id=13),
             ],
@@ -2717,6 +2735,29 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                 ],
             ),
         },
+    ),
+    "mt": TuyaBLECategorySensorMapping(
+        products={},
+        mapping=[  # Smart toilet / bidet seat
+            TuyaBLESensorMapping(
+                dp_id=25,
+                description=SensorEntityDescription(
+                    key="seat_temperature",
+                    device_class=SensorDeviceClass.TEMPERATURE,
+                    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                    state_class=SensorStateClass.MEASUREMENT,
+                ),
+            ),
+            TuyaBLESensorMapping(
+                dp_id=17,
+                description=SensorEntityDescription(
+                    key="water_temperature",
+                    device_class=SensorDeviceClass.TEMPERATURE,
+                    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                    state_class=SensorStateClass.MEASUREMENT,
+                ),
+            ),
+        ],
     ),
 }
 
