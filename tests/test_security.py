@@ -204,6 +204,10 @@ def test_credentials_and_diagnostics_redact_both_keys() -> None:
         assert LOCAL_KEY not in rendered
         assert SEC_KEY not in rendered
         assert "secret-ble-unlock-check" not in rendered
+        # Device identifiers are logged at debug level when credentials are
+        # fetched; they tie the log to one physical device and Tuya account.
+        assert "1234567890abcdef" not in rendered
+        assert "12345678901234567890" not in rendered
     material = TuyaBLESecurityMaterial(LOCAL_KEY, SEC_KEY)
     for rendered in (str(material), repr(material)):
         assert LOCAL_KEY not in rendered
@@ -261,3 +265,26 @@ async def test_config_flow_handles_build_cache_exceptions(
         result = await flow.async_step_user()
         assert result["type"] == "menu"
         assert result["step_id"] == "user"
+
+
+async def test_login_does_not_log_account_name(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A successful cloud login is logged without the account name."""
+    import logging
+    from unittest.mock import patch
+
+    from custom_components.tuya_ble.cloud import CONF_TUYA_LOGIN_KEYS
+
+    data = {key: f"value-{key}" for key in CONF_TUYA_LOGIN_KEYS}
+    data[CONF_USERNAME] = "someone@example.com"
+    api = Mock()
+    api.connect.return_value = {"success": True}
+
+    manager = HASSTuyaBLEDeviceManager(hass, {})
+    caplog.set_level(logging.DEBUG, logger="custom_components.tuya_ble.cloud")
+    with patch("custom_components.tuya_ble.cloud.TuyaOpenAPI", return_value=api):
+        await manager._login(data, False)
+
+    assert "Successful login" in caplog.text
+    assert "someone@example.com" not in caplog.text
