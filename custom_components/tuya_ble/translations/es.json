@@ -402,6 +402,13 @@
                     "4": "4",
                     "5": "5"
                 }
+            },
+            "suction": {
+                "name": "Succión",
+                "state": {
+                    "strong": "Fuerte",
+                    "normal": "Normal"
+                }
             }
         },
         "sensor": {
@@ -684,6 +691,9 @@
                 "state": {
                     "heating": "Calentando"
                 }
+            },
+            "clean_time": {
+                "name": "Tiempo de limpieza"
             }
         },
         "switch": {
@@ -773,6 +783,9 @@
             },
             "rain_delay": {
                 "name": "Retardo por lluvia"
+            },
+            "skimmer_cleaning": {
+                "name": "Limpieza"
             }
         },
         "text": {

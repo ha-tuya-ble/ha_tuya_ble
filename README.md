@@ -492,6 +492,13 @@ See a device marked Experimental you have? We could use real world testing feedb
       <td>Lawn mower entity (start / pause / dock), command and schedule buttons, battery, activity, warning, error and work logs, schedule and zones, running time, rain delay, rain mode, hedgehog protection and blade stop. Experimental</td>
     </tr>
     <tr>
+      <td><strong>Pool skimmers</strong></td>
+      <td><code>ycjqr</code></td>
+      <td>Solar pool skimmer robot V1T (sold as Gadnic and other brands)</td>
+      <td><code>etyv1vi5</code></td>
+      <td>Cleaning switch (start / pause), direction, suction level, battery and cleaning time. Legacy key derivation. Experimental</td>
+    </tr>
+    <tr>
       <td rowspan="2"><strong>Cooking thermometers</strong></td>
       <td rowspan="2"><code>swtz</code></td>
       <td>Lidl GRILLMEISTER Bluetooth Cooking Thermometer</td>

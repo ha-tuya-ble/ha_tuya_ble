@@ -279,6 +279,43 @@ class TuyaBLECategorySwitchMapping:
     mapping: list[TuyaBLESwitchMapping] | None = None
 
 
+# Pool skimmer V1T (ycjqr / etyv1vi5): DP 5 enum reports the real run state
+# (2 = cleaning, 1 = paused).
+def get_skimmer_running(
+    self: TuyaBLESwitch, product: TuyaBLEProductInfo
+) -> bool | None:
+    datapoint = self._device.datapoints[5]
+    if datapoint is None or datapoint.value is None:
+        return None
+    return int(datapoint.value) == 2
+
+
+def set_skimmer_running(
+    self: TuyaBLESwitch, product: TuyaBLEProductInfo, value: bool
+) -> None:
+    # DP 4 (direction_control) = 4 "stop" TOGGLES pause/run, like the pause
+    # button of the remote, so it must only be sent while running.
+    # DP 3 is the work mode: 0 = auto, 1 = manual. Writing auto resumes cleaning.
+    # Idempotent: only send a command when the reported state (DP 5) differs.
+    running = get_skimmer_running(self, product)
+    if value:
+        if running is True:
+            return
+        datapoint = self._device.datapoints.get_or_create(
+            3, TuyaBLEDataPointType.DT_ENUM, 0
+        )
+        if datapoint:
+            self._hass.create_task(datapoint.set_value(0))
+    else:
+        if running is not True:
+            return
+        datapoint = self._device.datapoints.get_or_create(
+            4, TuyaBLEDataPointType.DT_ENUM, 4
+        )
+        if datapoint:
+            self._hass.create_task(datapoint.set_value(4))
+
+
 mapping: dict[str, TuyaBLECategorySwitchMapping] = {
     "sfkzq": TuyaBLECategorySwitchMapping(
         products={
@@ -999,6 +1036,21 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
                     ),
                 ],
             ),
+        },
+    ),
+    "ycjqr": TuyaBLECategorySwitchMapping(
+        products={
+            "etyv1vi5": [  # Pool skimmer robot V1T
+                TuyaBLESwitchMapping(
+                    dp_id=5,
+                    getter=get_skimmer_running,
+                    setter=set_skimmer_running,
+                    description=SwitchEntityDescription(
+                        key="skimmer_cleaning",
+                        icon="mdi:pool",
+                    ),
+                ),
+            ],
         },
     ),
     "ccjqr": TuyaBLECategorySwitchMapping(

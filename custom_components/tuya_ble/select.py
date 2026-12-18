@@ -913,6 +913,34 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
             ],
         },
     ),
+    "ycjqr": TuyaBLECategorySelectMapping(
+        products={
+            "etyv1vi5": [  # Pool skimmer robot V1T
+                TuyaBLESelectMapping(
+                    dp_id=4,
+                    description=SelectEntityDescription(
+                        key="direction_control",
+                        icon="mdi:navigation",
+                        options=[
+                            "forward",
+                            "backward",
+                            "turn_left",
+                            "turn_right",
+                            "stop",
+                        ],
+                    ),
+                ),
+                TuyaBLESelectMapping(
+                    dp_id=7,
+                    description=SelectEntityDescription(
+                        key="suction",
+                        icon="mdi:fan",
+                        options=["strong", "normal"],
+                    ),
+                ),
+            ],
+        },
+    ),
     "ccjqr": TuyaBLECategorySelectMapping(
         products={
             "pnxl0r3l": [  # Window Cleaner Robot
