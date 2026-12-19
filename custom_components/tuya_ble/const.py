@@ -20,6 +20,10 @@ CONF_LOCAL_KEY: Final = "local_key"
 CONF_SEC_KEY: Final = "sec_key"
 CONF_BLE_UNLOCK_CHECK: Final = "ble_unlock_check"
 
+# Locks whose DP71 carries a timestamped unlock command built from the cloud
+# check. Its payload must never be written to logs or diagnostics in clear text.
+SENSITIVE_DP71_PRODUCT_IDS: Final = frozenset({"dappsdq4", "tkbdvrzr", "y2yaegze"})
+
 # Connection policy (entry options)
 CONF_KEEP_CONNECTION: Final = "keep_connection"
 CONF_IDLE_DISCONNECT_DELAY: Final = "idle_disconnect_delay"
@@ -464,6 +468,7 @@ class DPCode(StrEnum):
     https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
     """
 
+    ADD_ELE = "add_ele"  # Incremental energy (used by sockets with metering)
     AIR_QUALITY = "air_quality"
     ALARM_SWITCH = "alarm_switch"  # Alarm switch
     ALARM_TIME = "alarm_time"  # Alarm time

@@ -126,18 +126,27 @@ def _mobile_error_key(error: TuyaMobileError) -> str:
     return "mobile_credentials_required"
 
 
+def _valid_sec_key(sec_key: str | None) -> bool:
+    """Return whether a secKey can be used as protocol-v2 material."""
+    if not sec_key:
+        return False
+    try:
+        return len(sec_key.encode("ascii")) == 16
+    except UnicodeEncodeError:
+        return False
+
+
 def _has_complete_protocol_v2_pair(
     credentials: TuyaBLEDeviceCredentials,
 ) -> bool:
     """Return whether both protocol-v2 keys are valid 16-byte ASCII values."""
-    if not credentials.sec_key:
+    if not _valid_sec_key(credentials.sec_key):
         return False
     try:
         local_key = credentials.local_key.encode("ascii")
-        sec_key = credentials.sec_key.encode("ascii")
     except UnicodeEncodeError:
         return False
-    return len(local_key) == 16 and len(sec_key) == 16
+    return len(local_key) == 16
 
 
 def _stored_identity_candidate(
@@ -345,8 +354,21 @@ def _validate_manual(
 
     if len(uuid) < 8:
         errors[CONF_UUID] = "invalid_uuid"
-    if len(local_key) < 6:  # only the first 6 chars form the login key
+    try:
+        local_key_bytes = local_key.encode("ascii")
+    except UnicodeEncodeError:
         errors[CONF_LOCAL_KEY] = "invalid_local_key"
+    else:
+        if len(local_key_bytes) < 6:  # only the first 6 chars form the login key
+            errors[CONF_LOCAL_KEY] = "invalid_local_key"
+    if sec_key:
+        try:
+            sec_key_bytes = sec_key.encode("ascii")
+        except UnicodeEncodeError:
+            errors[CONF_SEC_KEY] = "invalid_sec_key"
+        else:
+            if len(sec_key_bytes) != 16:
+                errors[CONF_SEC_KEY] = "invalid_sec_key"
     if not device_id:
         errors[CONF_DEVICE_ID] = "invalid_device_id"
     if not product_id:
@@ -473,6 +495,12 @@ class TuyaBLEOptionsFlow(OptionsFlowWithConfigEntry):
                 save_data=True,
             )
         except TuyaMobileError as error:
+            # "Device not found" can mean either that the account does not own
+            # the device or that it exposes no secKey. The manual form is the
+            # only safe stop: it keeps the cloud localKey and lets the user
+            # leave the secKey empty for a device that does not use it.
+            if not _valid_sec_key(self._candidate_manager.data.get(CONF_SEC_KEY)):
+                self._candidate_manager.data.pop(CONF_SEC_KEY, None)
             self._mobile_error = _mobile_error_key(error)
             return await self.async_step_manual()
         return self.async_create_entry(
@@ -666,6 +694,12 @@ class TuyaBLEConfigFlow(ConfigFlow, domain=DOMAIN):
                 save_data=True,
             )
         except TuyaMobileError as error:
+            # "Device not found" can mean either that the account does not own
+            # the device or that it exposes no secKey. The manual form is the
+            # only safe stop: it keeps the cloud localKey and lets the user
+            # leave the secKey empty for a device that does not use it.
+            if not _valid_sec_key(self._data.get(CONF_SEC_KEY)):
+                self._data.pop(CONF_SEC_KEY, None)
             self._mobile_error = _mobile_error_key(error)
             return await self.async_step_manual()
         return self.async_create_entry(

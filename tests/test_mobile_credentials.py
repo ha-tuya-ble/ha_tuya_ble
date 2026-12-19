@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from importlib.metadata import version
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -29,6 +31,7 @@ from tuya_mobile import (
     TuyaMobileTransportError,
 )
 
+import custom_components.tuya_ble as integration
 from custom_components.tuya_ble import _async_update_listener, cloud as cloud_module
 from custom_components.tuya_ble.cloud import (
     HASSTuyaBLEDeviceManager,
@@ -40,6 +43,7 @@ from custom_components.tuya_ble.config_flow import (
     TuyaBLEOptionsFlow,
     _has_complete_protocol_v2_pair,
     _mobile_error_key,
+    _validate_manual,
 )
 from custom_components.tuya_ble.const import (
     CONF_ACCESS_ID,
@@ -204,6 +208,27 @@ def _schema_prefill(schema) -> dict[str, object]:
 def test_released_tuya_mobile_distribution_is_installed() -> None:
     """The test environment uses the published dependency, not a local checkout."""
     assert version("tuya-mobile") == "1.2.0"
+
+
+def test_manual_form_rejects_an_invalid_sec_key() -> None:
+    """A truncated secKey must not be saved into a new entry."""
+    manual_input = _manual_input()
+    manual_input[CONF_SEC_KEY] = "short"
+    errors: dict[str, str] = {}
+
+    assert _validate_manual(manual_input, errors) is None
+    assert errors[CONF_SEC_KEY] == "invalid_sec_key"
+
+
+def test_invalid_sec_key_is_translated_in_every_language() -> None:
+    """The new manual-form error is present in every translation."""
+    component_dir = Path(integration.__file__).parent
+    paths = [component_dir / "strings.json", *component_dir.glob("translations/*.json")]
+
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for section in ("config", "options"):
+            assert "invalid_sec_key" in data[section]["error"], path.name
 
 
 @pytest.mark.parametrize("mobile_app", ("smart_life", "tuya_smart"))
@@ -803,6 +828,141 @@ async def test_initial_cloud_flow_shows_selector_only_when_sec_key_is_missing(
     assert created["options"][CONF_LOCAL_KEY] == NEW_LOCAL_KEY
     assert created["options"][CONF_SEC_KEY] == NEW_SEC_KEY
     assert created["options"][CONF_MOBILE_APP] == "smart_life"
+
+
+async def test_initial_device_without_a_mobile_sec_key_shows_the_manual_form(
+    hass: HomeAssistant,
+) -> None:
+    """A missing mobile secKey is ambiguous, so the user confirms the keys.
+
+    The mobile API raises the same "device not found" error when the account
+    does not own the device and when the device genuinely has no secKey. The
+    manual form keeps the cloud localKey and lets the user leave the secKey
+    empty only after confirming that the device is the intended one.
+    """
+    flow = TuyaBLEConfigFlow()
+    flow.hass = hass
+    flow._data = _manager_data()
+    manager = HASSTuyaBLEDeviceManager(hass, flow._data)
+    flow._manager = manager
+    flow._discovered_devices[ADDRESS] = SimpleNamespace(
+        address=ADDRESS,
+        name="Fixture BLE",
+    )
+
+    with (
+        patch(
+            "custom_components.tuya_ble.config_flow.get_device_readable_name",
+            new=AsyncMock(return_value="Fixture BLE"),
+        ),
+        patch.object(
+            manager,
+            "get_device_credentials",
+            new=AsyncMock(return_value=_cloud_credentials()),
+        ),
+        patch(
+            "custom_components.tuya_ble.config_flow.async_discovered_service_info",
+            return_value=[],
+        ),
+        patch.object(flow, "async_set_unique_id", new=AsyncMock()),
+        patch.object(flow, "_abort_if_unique_id_configured", new=Mock()),
+    ):
+        selector = await flow.async_step_device({CONF_ADDRESS: ADDRESS})
+        assert selector["type"] is FlowResultType.FORM
+        assert selector["step_id"] == "mobile_app"
+
+        with patch.object(
+            manager,
+            "get_mobile_device_credentials",
+            new=AsyncMock(
+                side_effect=TuyaMobileDeviceNotFound("no secKey for this device")
+            ),
+        ):
+            manual = await flow.async_step_mobile_app({CONF_MOBILE_APP: "tuya_smart"})
+
+        assert manual["type"] is FlowResultType.FORM
+        assert manual["step_id"] == "manual"
+        assert manual["errors"] == {"base": "mobile_device_not_found"}
+
+        manual_input = _manual_input(include_address=True)
+        manual_input.pop(CONF_SEC_KEY)
+        created = await flow.async_step_manual(manual_input)
+
+    assert created["type"] is FlowResultType.CREATE_ENTRY
+    assert created["data"][CONF_ADDRESS] == ADDRESS
+    assert created["options"][CONF_LOCAL_KEY] == NEW_LOCAL_KEY
+    assert CONF_SEC_KEY not in created["options"]
+    assert created["options"][CONF_DEVICE_ID] == DEVICE_ID
+    assert created["options"][CONF_PRODUCT_ID] == PRODUCT_ID
+
+
+async def test_options_refresh_without_a_mobile_sec_key_shows_the_manual_form(
+    hass: HomeAssistant,
+) -> None:
+    """A missing mobile secKey does not create an entry behind the user's back."""
+    old_options = {
+        **_manager_data(sec_key=OLD_SEC_KEY),
+        CONF_KEEP_CONNECTION: False,
+        CONF_IDLE_DISCONNECT_DELAY: 123,
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_ADDRESS: ADDRESS},
+        options=old_options,
+        title="Fixture",
+    )
+    flow = TuyaBLEOptionsFlow(entry)
+    flow.hass = hass
+
+    async def cloud_lookup(
+        manager: HASSTuyaBLEDeviceManager,
+        address: str,
+        force_update: bool,
+        save_data: bool,
+    ) -> TuyaBLEDeviceCredentials:
+        manager.data.update(_device_data())
+        return _cloud_credentials()
+
+    with (
+        patch(
+            "custom_components.tuya_ble.config_flow._try_login",
+            new=AsyncMock(return_value=_login_data()),
+        ),
+        patch.object(
+            HASSTuyaBLEDeviceManager,
+            "get_device_credentials",
+            new=cloud_lookup,
+        ),
+    ):
+        selector = await flow.async_step_login(_login_input())
+        assert selector["type"] is FlowResultType.FORM
+        assert selector["step_id"] == "mobile_app"
+
+        assert flow._candidate_manager is not None
+        with patch.object(
+            flow._candidate_manager,
+            "get_mobile_device_credentials",
+            new=AsyncMock(
+                side_effect=TuyaMobileDeviceNotFound("no secKey for this device")
+            ),
+        ):
+            manual = await flow.async_step_mobile_app({CONF_MOBILE_APP: "tuya_smart"})
+
+        assert manual["type"] is FlowResultType.FORM
+        assert manual["step_id"] == "manual"
+        assert manual["errors"] == {"base": "mobile_device_not_found"}
+
+        manual_input = _manual_input()
+        manual_input.pop(CONF_SEC_KEY)
+        created = await flow.async_step_manual(manual_input)
+
+    assert created["type"] is FlowResultType.CREATE_ENTRY
+    assert created["data"][CONF_LOCAL_KEY] == NEW_LOCAL_KEY
+    assert CONF_SEC_KEY not in created["data"]
+    assert created["data"][CONF_MOBILE_APP] == "tuya_smart"
+    assert created["data"][CONF_KEEP_CONNECTION] is False
+    assert created["data"][CONF_IDLE_DISCONNECT_DELAY] == 123
+    assert entry.options == old_options
 
 
 async def test_initial_login_discards_cached_device_data_before_fresh_lookup(
