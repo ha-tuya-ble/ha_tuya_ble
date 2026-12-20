@@ -2494,6 +2494,23 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
             ],
         }
     ),
+    "ycjqr": TuyaBLECategorySensorMapping(
+        products={
+            "etyv1vi5": [  # Pool skimmer robot V1T
+                TuyaBLEBatteryMapping(dp_id=6),
+                TuyaBLESensorMapping(
+                    dp_id=9,
+                    description=SensorEntityDescription(
+                        key="clean_time",
+                        icon="mdi:timer-outline",
+                        device_class=SensorDeviceClass.DURATION,
+                        native_unit_of_measurement=UnitOfTime.MINUTES,
+                        state_class=SensorStateClass.MEASUREMENT,
+                    ),
+                ),
+            ],
+        },
+    ),
     "ccjqr": TuyaBLECategorySensorMapping(
         products={
             "pnxl0r3l": [  # Window Cleaner Robot
