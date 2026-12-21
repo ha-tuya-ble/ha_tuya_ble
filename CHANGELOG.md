@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
 
+## [0.13.1](https://github.com/ha-tuya-ble/ha_tuya_ble/compare/0.13.0...0.13.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* add Pool Skimmer V1T (category: ycjqr - Product ID: etyv1vi5) ([#378](https://github.com/ha-tuya-ble/ha_tuya_ble/issues/378)) ([70583e6](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/70583e67959737430e4a3dee4098e9d70f29e431))
+* use legacy key derivation for EL605A Knob Lock (category: jtmspro - Product ID: 2hmqh0ty) ([#381](https://github.com/ha-tuya-ble/ha_tuya_ble/issues/381)) ([48a8e5e](https://github.com/ha-tuya-ble/ha_tuya_ble/commit/48a8e5efd166162332c0eeee42bd919e9f387398))
+
 ## [0.13.0](https://github.com/ha-tuya-ble/ha_tuya_ble/compare/0.12.5...0.13.0) (2026-12-18)
 
 
