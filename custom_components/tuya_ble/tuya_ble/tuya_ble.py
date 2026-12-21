@@ -99,6 +99,7 @@ DEVICE_INFO_PAYLOAD_F4_PRODUCT_IDS = frozenset({"dappsdq4"})
 LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
     {
         "6fibxtph",  # Primebras Athenas Lock
+        "2hmqh0ty",  # EL605A Knob Lock, silent with the v2 login key
         "qcrilcpr",
         "y2yaegze",
         "mknd4lci",
