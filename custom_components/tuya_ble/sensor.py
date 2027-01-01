@@ -422,9 +422,64 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     ),
     "ms": TuyaBLECategorySensorMapping(
         products={
+            "ludzroix": [  # Bluetooth fingerprint password handle lock (PLD_190)
+                TuyaBLEAlarmLockStateMapping(
+                    dp_id=21,
+                    description=SensorEntityDescription(
+                        key="alarm_lock",
+                        device_class=SensorDeviceClass.ENUM,
+                        options=[
+                            "wrong_finger",
+                            "wrong_password",
+                            "low_battery",
+                        ],
+                        entity_registry_enabled_default=False,
+                    ),
+                ),
+                TuyaBLEBatteryMapping(dp_id=8),
+                TuyaBLESensorMapping(
+                    dp_id=12,  # Last fingerprint used
+                    description=SensorEntityDescription(
+                        key="unlock_fingerprint",
+                        entity_registry_enabled_default=False,
+                        icon="mdi:fingerprint",
+                    ),
+                ),
+                TuyaBLESensorMapping(
+                    dp_id=13,  # Last password used
+                    description=SensorEntityDescription(
+                        key="unlock_password",
+                        entity_registry_enabled_default=False,
+                        icon="mdi:keyboard-outline",
+                    ),
+                ),
+                TuyaBLESensorMapping(
+                    dp_id=14,  # Last dynamic password used
+                    description=SensorEntityDescription(
+                        key="unlock_dynamic",
+                        entity_registry_enabled_default=False,
+                        icon="mdi:cellphone-key",
+                    ),
+                ),
+                TuyaBLESensorMapping(
+                    dp_id=19,  # Last Bluetooth unlock
+                    description=SensorEntityDescription(
+                        key="unlock_ble",
+                        entity_registry_enabled_default=False,
+                        icon="mdi:bluetooth",
+                    ),
+                ),
+                TuyaBLESensorMapping(
+                    dp_id=55,  # Last temporary password used
+                    description=SensorEntityDescription(
+                        key="unlock_temp_pwd",
+                        entity_registry_enabled_default=False,
+                        icon="mdi:lock-clock",
+                    ),
+                ),
+            ],
             **dict.fromkeys(
                 [
-                    "ludzroix",
                     "isk2p555",
                     "gumrixyt",
                     "uamrw6h3",

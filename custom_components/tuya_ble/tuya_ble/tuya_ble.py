@@ -113,6 +113,7 @@ LEGACY_KEY_DERIVATION_PRODUCT_IDS = frozenset(
         "dy4dh1q0",
         "dmpnppa5",  # A-OK AM25A, standard A201 framing with classic keys
         "etyv1vi5",  # Pool skimmer V1T, no response with the v2 login key
+        "ludzroix",  # PLD_190 handle lock: cloud returns sec_key but lock ignores the v2 login key
     }
 )
 

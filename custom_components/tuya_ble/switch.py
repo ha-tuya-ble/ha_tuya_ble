@@ -543,9 +543,17 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
                     ),
                 ),
             ],
+            "ludzroix": [  # DP47 is read-only on this lock, so off by default
+                TuyaLockMotorStateMapping(
+                    dp_id=47,
+                    description=SwitchEntityDescription(
+                        key="lock_motor_state",
+                        entity_registry_enabled_default=False,
+                    ),
+                )
+            ],
             **dict.fromkeys(
                 [
-                    "ludzroix",
                     "isk2p555",
                     "gumrixyt",
                     "sidhzylo",
