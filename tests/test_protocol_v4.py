@@ -1,6 +1,7 @@
 """Tests for Tuya BLE protocol-v4 datapoint transport."""
 
 import asyncio
+import logging
 from unittest.mock import AsyncMock, Mock
 
 from bleak.backends.device import BLEDevice
@@ -22,6 +23,24 @@ def _make_device() -> TuyaBLEDevice:
         rssi=-50,
     )
     return TuyaBLEDevice(Mock(), ble_device)
+
+
+@pytest.mark.parametrize("product_id", ["dappsdq4", "tkbdvrzr", "y2yaegze"])
+def test_sensitive_dp71_is_redacted_in_debug_logs(
+    product_id: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Every lock that writes the unlock command keeps DP71 out of the logs."""
+    device = _make_device()
+    device._device_info = Mock(product_id=product_id)
+    device.datapoints.get_or_create(
+        71, TuyaBLEDataPointType.DT_RAW, b"SECRET-UNLOCK-CODE"
+    )
+
+    with caplog.at_level(logging.DEBUG):
+        device._encode_datapoints([71], 1)
+
+    assert "SECRET-UNLOCK-CODE" not in caplog.text
+    assert "<redacted>" in caplog.text
 
 
 async def test_protocol_v4_write_uses_two_byte_datapoint_length() -> None:
