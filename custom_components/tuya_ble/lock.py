@@ -81,9 +81,7 @@ async def async_setup_entry(
     data: TuyaBLEData = hass.data[DOMAIN][entry.entry_id]
     product = get_device_product_info(data.device)
     if product and product.lock:
-        async_add_entities(
-            [TuyaBLELock(hass, data.coordinator, data.device, product)]
-        )
+        async_add_entities([TuyaBLELock(hass, data.coordinator, data.device, product)])
 
 
 _LOGGER = logging.getLogger(__name__)
